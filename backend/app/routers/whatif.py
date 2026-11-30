@@ -28,7 +28,7 @@ class WhatIfResponse(BaseModel):
     diff: dict[str, Any]
 
 
-@router.post("/api/whatif")
+@router.post("/whatif")
 @limiter.limit("30/minute")
 async def whatif_endpoint(request: Request, body: WhatIfRequest) -> WhatIfResponse:
     """Run a side-by-side tool comparison and return numeric diffs."""

@@ -36,7 +36,7 @@ async def decision_endpoint(request: Request, body: DecisionRequest) -> Decision
     return DecisionResponse(**result)
 
 
-@router.post("/api/ai/scenario", response_model=ScenarioResponse)
+@router.post("/ai/scenario", response_model=ScenarioResponse)
 @limiter.limit("20/minute")
 async def scenario_endpoint(request: Request, body: ScenarioRequest) -> ScenarioResponse:
     """Execute one named financial scenario handler."""
