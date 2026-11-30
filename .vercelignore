@@ -1,0 +1,8 @@
+# This project is currently deployed as a static site from the repository root.
+# Keep the legacy static pages serving, but never publish backend source,
+# internal docs, or deploy config.
+backend/
+firebase/
+.github/
+GLOBAL_EXPANSION_ROADMAP.md
+render.yaml
