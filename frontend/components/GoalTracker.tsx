@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { trackEvent } from "@/lib/analytics";
 import { createGoal, deleteGoal, getUserDashboard, updateGoal, type GoalPayload } from "@/lib/api";
 import { auth } from "@/lib/firebase-client";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+import EmailPasswordAuth from "@/components/EmailPasswordAuth";
 
 type Goal = GoalPayload & { id: string };
 
@@ -192,7 +192,7 @@ export default function GoalTracker() {
         <p className="text-sm text-zinc-400">
           Save financial goals, track progress, and view your calculation history.
         </p>
-        <GoogleSignInButton />
+        <EmailPasswordAuth />
       </div>
     );
   }

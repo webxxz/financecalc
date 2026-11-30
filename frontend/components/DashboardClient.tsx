@@ -1,12 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { type User, onAuthStateChanged } from "firebase/auth";
 import { toast } from "sonner";
 
 import { createGoal, deleteGoal, getUserDashboard, updateGoal, type GoalPayload } from "@/lib/api";
 import { auth } from "@/lib/firebase-client";
+import EmailPasswordAuth from "@/components/EmailPasswordAuth";
 
 type DashboardGoal = {
   id: string;
@@ -31,7 +31,6 @@ type DashboardHistory = {
 };
 
 const QUICK_PROGRESS_INCREMENT = 0.1;
-const GoogleSignInButton = dynamic(() => import("@/components/GoogleSignInButton"), { ssr: false });
 
 export default function DashboardClient() {
   const [goals, setGoals] = useState<DashboardGoal[]>([]);
@@ -146,7 +145,7 @@ export default function DashboardClient() {
         <p className="text-sm text-zinc-400">
           Access your saved calculations, track goals, and monitor your financial progress.
         </p>
-        <GoogleSignInButton />
+        <EmailPasswordAuth />
       </div>
     );
   }
