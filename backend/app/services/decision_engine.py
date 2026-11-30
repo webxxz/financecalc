@@ -7,9 +7,10 @@ import json
 import logging
 
 from anthropic import AsyncAnthropic
-from fastapi import HTTPException
 
 from app.core.config import get_settings
+from app.schemas.ai import AIAssistantRequest
+from app.services.ai_orchestrator import execute_tool
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -50,6 +51,48 @@ set "verdict" to null and set "follow_up_question" to the
 information you need. Do not guess at numbers."""
 
 
+async def _deterministic_decision(user_message: str) -> dict:
+    """Fallback decision when no Anthropic key is configured or the AI call fails."""
+    fallback_note = (
+        "AI advisor is not configured, so this reply used the built-in "
+        "calculator routing."
+    )
+    try:
+        assistant = await execute_tool(AIAssistantRequest(query=user_message))
+    except Exception:
+        logger.info("decision_deterministic_fallback_needs_input")
+        ask = (
+            "Please include the amounts, interest rate, and time period "
+            "so I can calculate this for you."
+        )
+        return {
+            "status": "needs_more_info",
+            "verdict": ask,
+            "verdict_label": ask,
+            "reasoning": fallback_note,
+            "comparison": [],
+            "insights": [],
+            "recommendation_strength": None,
+            "follow_up_question": ask,
+            "calculations_run": [],
+        }
+
+    insights = assistant.get("insights") or []
+    tools_used = assistant.get("tools_used") or []
+    summary = assistant.get("summary") or "Calculation completed."
+    return {
+        "status": "complete",
+        "verdict": summary,
+        "verdict_label": insights[0] if insights else summary,
+        "reasoning": fallback_note,
+        "comparison": [],
+        "insights": insights,
+        "recommendation_strength": "depends",
+        "follow_up_question": "Add an AI provider key for personalized advice.",
+        "calculations_run": tools_used,
+    }
+
+
 async def run_decision(
     user_message: str,
     conversation_history: list[dict] | None = None,
@@ -61,6 +104,8 @@ async def run_decision(
     comparisons and follow-up question.
     """
     anthropic_api_key = getattr(settings, "anthropic_api_key", "") or getattr(settings, "claude_api_key", "")
+    if not anthropic_api_key:
+        return await _deterministic_decision(user_message)
     client = AsyncAnthropic(api_key=anthropic_api_key)
 
     messages = []
@@ -109,10 +154,7 @@ async def run_decision(
 
     except json.JSONDecodeError:
         logger.error("Decision engine returned non-JSON response")
-        raise HTTPException(
-            status_code=500,
-            detail="Decision engine failed to parse response",
-        )
+        return await _deterministic_decision(user_message)
     except Exception as e:
         logger.exception("Decision engine error", exc_info=e)
-        raise HTTPException(status_code=500, detail=str(e))
+        return await _deterministic_decision(user_message)
