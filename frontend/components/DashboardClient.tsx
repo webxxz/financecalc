@@ -91,7 +91,12 @@ export default function DashboardClient() {
     setMessage("");
     try {
       const token = await user.getIdToken();
-      await createGoal(token, goalForm);
+      const payload: GoalPayload = {
+        ...goalForm,
+        target_date: goalForm.target_date?.trim() ? goalForm.target_date : null,
+        notes: goalForm.notes?.trim() ? goalForm.notes : null,
+      };
+      await createGoal(token, payload);
       setMessage("Goal saved.");
       toast.success("Goal saved.");
       setGoalForm({ title: "", target_amount: 0, current_amount: 0, target_date: "", notes: "" });

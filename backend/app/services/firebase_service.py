@@ -1,4 +1,5 @@
 import json
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
 import firebase_admin
@@ -44,10 +45,22 @@ def get_firestore_client() -> firestore.Client:
     return firestore.client()
 
 
+def _normalize_for_firestore(value: Any) -> Any:
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {key: _normalize_for_firestore(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_normalize_for_firestore(item) for item in value]
+    return value
+
+
 def save_user_calculation(uid: str, data: Dict[str, Any]) -> str:
     db = get_firestore_client()
     doc_ref = db.collection("users").document(uid).collection("calculations").document()
-    doc_ref.set(data)
+    doc_ref.set(_normalize_for_firestore(data))
     return doc_ref.id
 
 
@@ -67,7 +80,7 @@ def list_user_calculations(uid: str, limit: int = 50) -> List[Dict[str, Any]]:
 def save_user_goal(uid: str, data: Dict[str, Any]) -> str:
     db = get_firestore_client()
     doc_ref = db.collection("users").document(uid).collection("goals").document()
-    doc_ref.set(data)
+    doc_ref.set(_normalize_for_firestore(data))
     return doc_ref.id
 
 
@@ -89,7 +102,7 @@ def update_user_goal(uid: str, goal_id: str, data: Dict[str, Any]) -> None:
     doc_ref = db.collection("users").document(uid).collection("goals").document(goal_id)
     if not doc_ref.get().exists:
         raise HTTPException(status_code=404, detail="Goal not found")
-    doc_ref.update(data)
+    doc_ref.update(_normalize_for_firestore(data))
 
 
 def delete_user_goal(uid: str, goal_id: str) -> None:
