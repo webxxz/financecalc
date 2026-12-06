@@ -1,0 +1,169 @@
+{
+  "Common": {
+    "skipToContent": "Skip to content",
+    "currency": "Currency",
+    "displayCurrency": "Display currency",
+    "language": "Language",
+    "switchLanguage": "Switch language"
+  },
+  "Nav": {
+    "home": "FinanceCalc home",
+    "primary": "Primary",
+    "mobile": "Mobile",
+    "calculators": "Calculators",
+    "decide": "Decision Lab",
+    "learn": "Learn",
+    "dashboard": "Dashboard",
+    "pro": "Pro",
+    "goPro": "Go Pro",
+    "askAi": "Ask AI",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "usage": {
+      "proActive": "Pro active",
+      "ofFive": "of 5 AI queries"
+    }
+  },
+  "Footer": {
+    "tagline": "A transparent calculator engine for the decisions that move your money — borrowing, investing, and planning.",
+    "engineOperational": "Engine operational",
+    "calculators": "Calculators",
+    "learn": "Learn",
+    "company": "Company",
+    "allCalculators": "All {count} calculators",
+    "decisionLab": "Decision Lab",
+    "pro": "FinanceCalc Pro",
+    "dashboard": "Dashboard",
+    "contact": "Contact",
+    "copyright": "© {year} FinanceCalc.app — all calculations are estimates, not financial advice.",
+    "builtOn": "Built on validated formulas",
+    "links": {
+      "whatIsEmi": "What is EMI?",
+      "sipVsLumpSum": "SIP vs lump sum",
+      "rentVsBuy": "Rent vs buy",
+      "savingIncomeTax": "Saving income tax"
+    }
+  },
+  "Home": {
+    "eyebrow": "Financial decisions, with the arithmetic shown",
+    "titleLine1": "Know the number",
+    "titleLine2": "before you make",
+    "titleAccent": "the move.",
+    "intro": "Calculators for borrowing, investing, and planning — run on one validated engine. No dashboards to decode, no signup wall, no black box. Just the inputs, the math, and what it means for you.",
+    "ctaPrimary": "Ask the Decision Lab",
+    "ctaSecondary": "Browse calculators",
+    "calcCountLabel": "Calculators",
+    "signupLabel": "Signup to compute",
+    "signupValue": "None",
+    "formulasLabel": "Formulas",
+    "formulasValue": "Shown",
+    "snapshot": {
+      "eyebrow": "EMI snapshot",
+      "badge": "Worked example",
+      "line": "Home loan · {principal} · 8.5% · 20 years",
+      "perMonth": "/mo",
+      "principal": "Principal",
+      "totalInterest": "Total interest",
+      "totalRepay": "Everything you repay",
+      "computedBy": "Computed by the FinanceCalc engine",
+      "open": "Open",
+      "principalShare": "Principal {pct}%",
+      "interestShare": "Interest {pct}%"
+    },
+    "indexEyebrow": "The index",
+    "indexHeading": "Every calculator, in one place.",
+    "viewDetails": "View details",
+    "labEyebrow": "The Decision Lab",
+    "labHeading": "Not sure which calculator you need? Describe the decision.",
+    "labBody": "The Lab routes your question to the right engine, compares the paths, and explains the trade-off in plain language — then hands you the numbers so you can check the work.",
+    "labCta": "Open the Decision Lab",
+    "labSecondary": "Start with a calculator",
+    "tryAsking": "Try asking",
+    "examples": {
+      "home": "Buy a home or rent and invest the difference?",
+      "creditCard": "Pay off my credit card or top up my investments?",
+      "retire": "When can I actually retire on my current savings?",
+      "refinance": "Refinance my mortgage now or wait a year?"
+    },
+    "stats": {
+      "calculatorsLabel": "Calculators",
+      "calculatorsBody": "Loans, investments, tax, retirement, and currency — all from one formula engine.",
+      "scenariosLabel": "Guided scenarios",
+      "scenariosBody": "Rent vs buy, debt vs invest, retirement readiness, refinance, and more.",
+      "methodLabel": "Transparent method",
+      "methodBody": "Every result ships with the breakdown, so the arithmetic is never hidden."
+    },
+    "learnEyebrow": "Learn before you decide",
+    "learnHeading": "Short guides for the concepts behind the numbers.",
+    "learnBody": "Understand amortization, compounding, and tax well enough to sanity-check any calculator — including this one.",
+    "proEyebrow": "FinanceCalc Pro",
+    "proHeading": "Unlimited decisions, no daily ceiling.",
+    "proBody": "Unlimited AI queries, every scenario workflow, and PDF exports for the numbers you need to share.",
+    "proPerMonth": "/month",
+    "proCta": "Join the waitlist"
+  },
+  "HealthCheck": {
+    "eyebrow": "60-second check",
+    "heading": "Find the right tool for your next step",
+    "questionOf": "Question {current} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "seeRecommendation": "See my recommendation",
+    "q0": {
+      "prompt": "What brings you here today?",
+      "options": {
+        "loan": "I want to take a loan",
+        "savings": "I want to grow my savings",
+        "buyHome": "I want to buy a home",
+        "retirement": "I want to plan for retirement",
+        "taxes": "I want to save on taxes"
+      }
+    },
+    "q1": {
+      "prompt": "What is your monthly income roughly?",
+      "options": {
+        "under": "Under {amount}",
+        "mid": "{min} – {max}",
+        "upper": "{min} – {max}",
+        "above": "Above {amount}",
+        "skip": "I'd rather not say"
+      }
+    },
+    "q2": {
+      "prompt": "Do you currently have any loans?",
+      "options": {
+        "none": "No loans",
+        "homeLoan": "Home loan",
+        "personalCar": "Personal / car loan",
+        "multiple": "Multiple loans"
+      }
+    },
+    "q3": {
+      "prompt": "How would you describe your investment experience?",
+      "options": {
+        "starter": "I'm just starting out",
+        "fdPpf": "I have fixed deposits / PPF",
+        "mutualFunds": "I invest in mutual funds",
+        "stocks": "I'm experienced with stocks"
+      }
+    },
+    "q4": {
+      "prompt": "What is your primary financial goal?",
+      "options": {
+        "reduceDebt": "Reduce debt",
+        "buyHome35": "Buy a home in 3-5 years",
+        "buildWealth": "Build wealth long term",
+        "retireEarly": "Retire early",
+        "saveTax": "Save on taxes"
+      }
+    }
+  },
+  "Chat": {
+    "examples": {
+      "prepay": "Should I prepay my home loan or invest the surplus?",
+      "lumpsum": "I have {amount} — lump sum or monthly SIP?",
+      "retire": "Can I retire at 50 with {amount} saved?"
+    }
+  }
+}

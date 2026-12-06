@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 
 import type { CalculatorResponse } from "@/lib/api";
@@ -39,23 +39,38 @@ export default function ExportPDFButton({ title, inputs, result, currency }: Pro
   };
 
   return (
-    <div>
+    <div className="relative">
       <button
+        type="button"
         onClick={handleExport}
         disabled={loading}
-        className="flex items-center gap-2 rounded-md border border-zinc-300 px-3 py-1.5 text-sm transition hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:hover:bg-zinc-800"
+        className="btn btn-secondary btn-sm"
+        aria-describedby={showUpgrade ? "pdf-upgrade-note" : undefined}
       >
-        {loading ? "Generating..." : "⬇ Export PDF"}
-        {!isProUser ? (
-          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-xs text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-            Pro
-          </span>
-        ) : null}
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-3.5">
+          <path
+            d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {loading ? "Generating…" : "Export PDF"}
+        {!isProUser ? <span className="chip chip-highlight px-1.5 py-0 text-[10px]">Pro</span> : null}
       </button>
 
       {showUpgrade ? (
-        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-          PDF export is available on Pro. <Link href="/pro" className="font-semibold underline">Upgrade now</Link>.
+        <div
+          id="pdf-upgrade-note"
+          role="status"
+          className="absolute right-0 top-full z-10 mt-2 w-64 rounded-lg border border-line bg-surface p-3 text-xs leading-relaxed text-content-secondary shadow-lg"
+        >
+          PDF export is part of Pro.{" "}
+          <Link href="/pro" className="link font-medium">
+            Join the waitlist
+          </Link>
+          .
         </div>
       ) : null}
     </div>

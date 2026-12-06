@@ -70,8 +70,8 @@ Starting 10 years earlier cuts your required monthly savings by nearly half.
   relatedCalculators: [
     { href: "/calculators/retirement-withdrawal", label: "Retirement Calculator" },
     { href: "/decide", label: "Retirement Readiness Check" },
-    { href: "/calculators/sip", label: "SIP Calculator" },
-    { href: "/calculators/ppf", label: "PPF Calculator" },
+    { href: "/in/calculators/sip", label: "SIP Calculator" },
+    { href: "/in/calculators/ppf", label: "PPF Calculator" },
   ],
   faqs: [
     {

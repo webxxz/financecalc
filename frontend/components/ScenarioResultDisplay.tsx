@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { type ScenarioResponse } from "@/lib/api";
+import { formatCurrency } from "@/lib/currency";
 import ChartCard from "@/components/ChartCard";
 
 const GrowthLineChart = dynamic(() => import("@/components/charts/GrowthLineChart"), { ssr: false });
@@ -16,11 +17,8 @@ type Props = {
 type ValueRecord = Record<string, unknown>;
 type LumpsumVsSipYear = { year: number; lumpsum: number; sip: number; sip_invested: number };
 
-const LOCALE_BY_CURRENCY: Record<string, string> = {
-  INR: "en-IN",
-  EUR: "de-DE",
-  GBP: "en-GB",
-};
+const POSITIVE_VERDICTS = new Set(["on_track", "buy", "lumpsum", "loan_a", "prepay"]);
+const CAUTION_VERDICTS = new Set(["gap_exists", "rent", "sip", "loan_b", "invest"]);
 
 function asRecord(value: unknown): ValueRecord | null {
   return typeof value === "object" && value !== null ? (value as ValueRecord) : null;
@@ -41,29 +39,27 @@ function formatLabel(label: string): string {
     .join(" ");
 }
 
-function renderMetric(label: string, value: number | null, formatCurrency: (amount: number) => string) {
+function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-zinc-200 px-3 py-2 dark:border-zinc-700">
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
-      <p className="text-sm font-semibold">{value === null ? "—" : formatCurrency(value)}</p>
+    <div className="rounded-lg border border-line bg-surface-subtle/60 px-3 py-2">
+      <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-content-muted">{label}</dt>
+      <dd className="metric mt-0.5 text-sm font-medium text-content-primary">{value}</dd>
     </div>
   );
 }
 
-export default function ScenarioResultDisplay({ result, currency, onAskAI }: Props) {
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat(LOCALE_BY_CURRENCY[currency] ?? "en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
+function BetterChip() {
+  return <span className="chip chip-accent">Better</span>;
+}
 
-  const bannerTone =
-    result.verdict === "on_track" || result.verdict === "buy" || result.verdict === "lumpsum" || result.verdict === "loan_a"
-      ? "border-green-200 bg-green-50 text-green-900 dark:border-green-900/40 dark:bg-green-950/40 dark:text-green-200"
-      : result.verdict === "gap_exists" || result.verdict === "rent" || result.verdict === "sip" || result.verdict === "loan_b"
-        ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-200"
-        : "border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-200";
+export default function ScenarioResultDisplay({ result, currency, onAskAI }: Props) {
+  const money = (amount: number) => formatCurrency(amount, currency, { maximumFractionDigits: 0 });
+
+  const tone = POSITIVE_VERDICTS.has(result.verdict)
+    ? "border-success/30 bg-success-soft text-success"
+    : CAUTION_VERDICTS.has(result.verdict)
+      ? "border-highlight/40 bg-highlight-soft text-content-primary"
+      : "border-line bg-surface-subtle text-content-primary";
 
   const data = asRecord(result.data) ?? {};
   const buy = asRecord(data.buy);
@@ -80,47 +76,52 @@ export default function ScenarioResultDisplay({ result, currency, onAskAI }: Pro
 
   return (
     <div className="space-y-6">
-      <div className={`rounded-xl border px-4 py-3 text-sm font-medium ${bannerTone}`}>{result.verdict_label}</div>
+      <div className={`rounded-xl border px-4 py-3 text-sm font-medium ${tone}`}>{result.verdict_label}</div>
 
       {result.scenario === "rent_vs_buy" ? (
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <ChartCard title="Buy" className={result.verdict === "buy" ? "border-2 border-indigo-500" : ""}>
+            <ChartCard title="Buy" className={result.verdict === "buy" ? "ring-1 ring-accent" : ""}>
               <div className="space-y-3">
-                {result.verdict === "buy" ? (
-                  <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                    ✓ Better
-                  </span>
-                ) : null}
-                <div className="grid grid-cols-1 gap-2">{[
-                  renderMetric("Monthly Cost", asNumber(buy?.monthly_cost), formatCurrency),
-                  renderMetric("Total Cost Over Period", asNumber(buy?.total_cost_over_period), formatCurrency),
-                  renderMetric("Property Value At End", asNumber(buy?.property_value_at_end), formatCurrency),
-                  renderMetric("Net Position", asNumber(buy?.net_position), formatCurrency),
-                ]}</div>
+                {result.verdict === "buy" ? <BetterChip /> : null}
+                <dl className="grid gap-2">
+                  <Metric label="Monthly cost" value={money(asNumber(buy?.monthly_cost) ?? 0)} />
+                  <Metric
+                    label="Total cost over period"
+                    value={money(asNumber(buy?.total_cost_over_period) ?? 0)}
+                  />
+                  <Metric
+                    label="Property value at end"
+                    value={money(asNumber(buy?.property_value_at_end) ?? 0)}
+                  />
+                  <Metric label="Net position" value={money(asNumber(buy?.net_position) ?? 0)} />
+                </dl>
               </div>
             </ChartCard>
 
-            <ChartCard title="Rent" className={result.verdict === "rent" ? "border-2 border-indigo-500" : ""}>
+            <ChartCard title="Rent" className={result.verdict === "rent" ? "ring-1 ring-accent" : ""}>
               <div className="space-y-3">
-                {result.verdict === "rent" ? (
-                  <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                    ✓ Better
-                  </span>
-                ) : null}
-                <div className="grid grid-cols-1 gap-2">{[
-                  renderMetric("Monthly Cost", asNumber(rent?.monthly_cost), formatCurrency),
-                  renderMetric("Total Rent Over Period", asNumber(rent?.total_rent_over_period), formatCurrency),
-                  renderMetric("Investment Value At End", asNumber(rent?.investment_value_at_end), formatCurrency),
-                  renderMetric("Net Position", asNumber(rent?.net_position), formatCurrency),
-                ]}</div>
+                {result.verdict === "rent" ? <BetterChip /> : null}
+                <dl className="grid gap-2">
+                  <Metric label="Monthly cost" value={money(asNumber(rent?.monthly_cost) ?? 0)} />
+                  <Metric
+                    label="Total rent over period"
+                    value={money(asNumber(rent?.total_rent_over_period) ?? 0)}
+                  />
+                  <Metric
+                    label="Investment value at end"
+                    value={money(asNumber(rent?.investment_value_at_end) ?? 0)}
+                  />
+                  <Metric label="Net position" value={money(asNumber(rent?.net_position) ?? 0)} />
+                </dl>
               </div>
             </ChartCard>
           </div>
 
           {asNumber(data.break_even_year) !== null ? (
-            <p className="text-sm text-zinc-700 dark:text-zinc-200">
-              📅 Break-even: buying beats renting after {asNumber(data.break_even_year)} years
+            <p className="text-sm text-content-secondary">
+              Break-even: buying pulls ahead after{" "}
+              <span className="metric font-medium text-content-primary">{asNumber(data.break_even_year)} years</span>.
             </p>
           ) : null}
         </div>
@@ -129,43 +130,45 @@ export default function ScenarioResultDisplay({ result, currency, onAskAI }: Pro
       {result.scenario === "debt_vs_invest" ? (
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <ChartCard title="Prepay Loan" className={result.verdict === "prepay" ? "border-2 border-indigo-500" : ""}>
+            <ChartCard title="Prepay loan" className={result.verdict === "prepay" ? "ring-1 ring-accent" : ""}>
               <div className="space-y-3">
-                {result.verdict === "prepay" ? (
-                  <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                    ✓ Better
+                <div className="flex flex-wrap gap-2">
+                  {result.verdict === "prepay" ? <BetterChip /> : null}
+                  <span className="chip">
+                    {asBoolean(prepay?.guaranteed_return) ? "Guaranteed return" : "Market risk"}
                   </span>
-                ) : null}
-                <span className="inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-200">
-                  {asBoolean(prepay?.guaranteed_return) ? "Guaranteed ✓" : "Market risk ⚠"}
-                </span>
-                <div className="grid grid-cols-1 gap-2">
-                  {renderMetric("Interest Saved", asNumber(prepay?.interest_saved), formatCurrency)}
-                  {renderMetric("Effective Loan Rate", asNumber(prepay?.effective_loan_rate), (value) => `${value.toFixed(2)}%`)}
                 </div>
+                <dl className="grid gap-2">
+                  <Metric label="Interest saved" value={money(asNumber(prepay?.interest_saved) ?? 0)} />
+                  <Metric
+                    label="Effective loan rate"
+                    value={`${(asNumber(prepay?.effective_loan_rate) ?? 0).toFixed(2)}%`}
+                  />
+                </dl>
               </div>
             </ChartCard>
 
-            <ChartCard title="Invest Surplus" className={result.verdict === "invest" ? "border-2 border-indigo-500" : ""}>
+            <ChartCard title="Invest surplus" className={result.verdict === "invest" ? "ring-1 ring-accent" : ""}>
               <div className="space-y-3">
-                {result.verdict === "invest" ? (
-                  <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                    ✓ Better
+                <div className="flex flex-wrap gap-2">
+                  {result.verdict === "invest" ? <BetterChip /> : null}
+                  <span className="chip">
+                    {asBoolean(invest?.guaranteed_return) ? "Guaranteed return" : "Market risk"}
                   </span>
-                ) : null}
-                <span className="inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-                  {asBoolean(invest?.guaranteed_return) ? "Guaranteed ✓" : "Market risk ⚠"}
-                </span>
-                <div className="grid grid-cols-1 gap-2">
-                  {renderMetric("Investment Value", asNumber(invest?.investment_value), formatCurrency)}
-                  {renderMetric("Net Gain", asNumber(invest?.net_gain), formatCurrency)}
                 </div>
+                <dl className="grid gap-2">
+                  <Metric label="Investment value" value={money(asNumber(invest?.investment_value) ?? 0)} />
+                  <Metric label="Net gain" value={money(asNumber(invest?.net_gain) ?? 0)} />
+                </dl>
               </div>
             </ChartCard>
           </div>
 
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-200">
-            Difference: {asNumber(data.difference) === null ? "—" : formatCurrency(asNumber(data.difference) as number)}
+          <div className="rounded-xl border border-line bg-surface-subtle px-4 py-3 text-sm">
+            <span className="text-content-secondary">Difference </span>
+            <span className="metric font-semibold text-content-primary">
+              {money(asNumber(data.difference) ?? 0)}
+            </span>
           </div>
         </div>
       ) : null}
@@ -173,7 +176,7 @@ export default function ScenarioResultDisplay({ result, currency, onAskAI }: Pro
       {result.scenario === "lumpsum_vs_sip" ? (
         <div className="space-y-4">
           {yearlyComparison.length > 0 ? (
-            <ChartCard title="Yearly Comparison">
+            <ChartCard title="Yearly comparison">
               <GrowthLineChart
                 data={yearlyComparison.map((item) => ({ year: item.year, value: item.lumpsum, invested: item.sip }))}
                 currency={currency}
@@ -182,33 +185,25 @@ export default function ScenarioResultDisplay({ result, currency, onAskAI }: Pro
           ) : null}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <ChartCard title="Lump Sum" className={result.verdict === "lumpsum" ? "border-2 border-indigo-500" : ""}>
+            <ChartCard title="Lump sum" className={result.verdict === "lumpsum" ? "ring-1 ring-accent" : ""}>
               <div className="space-y-3">
-                {result.verdict === "lumpsum" ? (
-                  <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                    ✓ Better
-                  </span>
-                ) : null}
-                <div className="grid grid-cols-1 gap-2">
-                  {renderMetric("Invested", asNumber(lumpsum?.invested), formatCurrency)}
-                  {renderMetric("Final Value", asNumber(lumpsum?.final_value), formatCurrency)}
-                  {renderMetric("Total Gain", asNumber(lumpsum?.total_gain), formatCurrency)}
-                </div>
+                {result.verdict === "lumpsum" ? <BetterChip /> : null}
+                <dl className="grid gap-2">
+                  <Metric label="Invested" value={money(asNumber(lumpsum?.invested) ?? 0)} />
+                  <Metric label="Final value" value={money(asNumber(lumpsum?.final_value) ?? 0)} />
+                  <Metric label="Total gain" value={money(asNumber(lumpsum?.total_gain) ?? 0)} />
+                </dl>
               </div>
             </ChartCard>
 
-            <ChartCard title="SIP" className={result.verdict === "sip" ? "border-2 border-indigo-500" : ""}>
+            <ChartCard title="SIP" className={result.verdict === "sip" ? "ring-1 ring-accent" : ""}>
               <div className="space-y-3">
-                {result.verdict === "sip" ? (
-                  <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
-                    ✓ Better
-                  </span>
-                ) : null}
-                <div className="grid grid-cols-1 gap-2">
-                  {renderMetric("Monthly Amount", asNumber(sip?.monthly_amount), formatCurrency)}
-                  {renderMetric("Final Value", asNumber(sip?.final_value), formatCurrency)}
-                  {renderMetric("Total Gain", asNumber(sip?.total_gain), formatCurrency)}
-                </div>
+                {result.verdict === "sip" ? <BetterChip /> : null}
+                <dl className="grid gap-2">
+                  <Metric label="Monthly amount" value={money(asNumber(sip?.monthly_amount) ?? 0)} />
+                  <Metric label="Final value" value={money(asNumber(sip?.final_value) ?? 0)} />
+                  <Metric label="Total gain" value={money(asNumber(sip?.total_gain) ?? 0)} />
+                </dl>
               </div>
             </ChartCard>
           </div>
@@ -216,60 +211,67 @@ export default function ScenarioResultDisplay({ result, currency, onAskAI }: Pro
       ) : null}
 
       {result.scenario === "early_retirement" ? (
-        <div className="space-y-4">
-          <ChartCard title="Retirement Readiness">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span>Coverage</span>
-                <span className="font-semibold">{coveragePercent === null ? "—" : `${coveragePercent}%`}</span>
-              </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                <div
-                  className={`h-full ${
-                    (coveragePercent ?? 0) >= 100 ? "bg-green-500" : (coveragePercent ?? 0) >= 70 ? "bg-amber-500" : "bg-red-500"
-                  }`}
-                  style={{ width: `${Math.max(0, Math.min(coveragePercent ?? 0, 100))}%` }}
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {Object.entries({
-                  projected_corpus: "Projected Corpus",
-                  required_corpus: "Required Corpus",
-                  corpus_gap: "Corpus Gap",
-                  additional_monthly_savings_needed: "Additional Monthly Savings Needed",
-                }).map(([key, label]) => renderMetric(label, asNumber(data[key]), formatCurrency))}
-              </div>
+        <ChartCard title="Retirement readiness">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-content-secondary">Coverage</span>
+              <span className="metric font-semibold text-content-primary">
+                {coveragePercent === null ? "—" : `${coveragePercent}%`}
+              </span>
             </div>
-          </ChartCard>
-        </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-inset">
+              <div
+                className={`h-full ${
+                  (coveragePercent ?? 0) >= 100
+                    ? "bg-success"
+                    : (coveragePercent ?? 0) >= 70
+                      ? "bg-highlight"
+                      : "bg-danger"
+                }`}
+                style={{ width: `${Math.max(0, Math.min(coveragePercent ?? 0, 100))}%` }}
+              />
+            </div>
+            <dl className="grid gap-2 md:grid-cols-2">
+              <Metric label="Projected corpus" value={money(asNumber(data.projected_corpus) ?? 0)} />
+              <Metric label="Required corpus" value={money(asNumber(data.required_corpus) ?? 0)} />
+              <Metric label="Corpus gap" value={money(asNumber(data.corpus_gap) ?? 0)} />
+              <Metric
+                label="Extra monthly savings needed"
+                value={money(asNumber(data.additional_monthly_savings_needed) ?? 0)}
+              />
+            </dl>
+          </div>
+        </ChartCard>
       ) : null}
 
       {result.insights.length > 0 ? (
         <ChartCard title="Insights">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
+          <ol className="space-y-2">
             {result.insights.map((insight, index) => (
-              <li key={`${result.scenario}-insight-${index}`}>{insight}</li>
+              <li key={`${result.scenario}-insight-${index}`} className="flex gap-3 text-sm text-content-secondary">
+                <span className="metric mt-0.5 text-[11px] text-content-muted">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span>{insight}</span>
+              </li>
             ))}
-          </ul>
+          </ol>
         </ChartCard>
       ) : null}
 
-      <ShareResult title={`${result.scenario.replace(/_/g, " ")} Analysis`} summary={result.verdict_label} />
+      <ShareResult title={`${result.scenario.replace(/_/g, " ")} analysis`} summary={result.verdict_label} />
 
       {onAskAI ? (
-        <button
-          type="button"
-          onClick={onAskAI}
-          className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
-        >
+        <button type="button" onClick={onAskAI} className="btn btn-primary">
           Ask AI for next steps
         </button>
       ) : null}
 
       {!["rent_vs_buy", "debt_vs_invest", "lumpsum_vs_sip", "early_retirement"].includes(result.scenario) ? (
-        <ChartCard title="Scenario Summary">
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">
-            {formatLabel(result.scenario)} result is available. Detailed UI for this scenario will be added in the next step.
+        <ChartCard title="Scenario summary">
+          <p className="text-sm text-content-secondary">
+            {formatLabel(result.scenario)} result is available. Detailed UI for this scenario will be added in the next
+            step.
           </p>
         </ChartCard>
       ) : null}

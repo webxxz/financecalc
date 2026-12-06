@@ -1,11 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+
+import { Link } from "@/i18n/navigation";
 
 import { useUsage } from "@/lib/usage-context";
 
 export default function NavUsageIndicator() {
+  const t = useTranslations("Nav");
   const { aiQueriesRemaining, isProUser } = useUsage();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -17,8 +20,9 @@ export default function NavUsageIndicator() {
 
   if (isProUser) {
     return (
-      <Link href="/pro" className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-        Pro ✓
+      <Link href="/pro" className="chip chip-accent">
+        <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+        {t("usage.proActive")}
       </Link>
     );
   }
@@ -26,8 +30,9 @@ export default function NavUsageIndicator() {
   const remaining = aiQueriesRemaining === Infinity ? 5 : aiQueriesRemaining;
 
   return (
-    <Link href="/pro" className="text-xs text-zinc-500 hover:underline dark:text-zinc-400">
-      {remaining}/5 AI queries left
+    <Link href="/pro" className="chip transition-colors hover:border-line-strong hover:text-content-primary">
+      <span className="metric text-[11px] font-medium">{remaining}</span>
+      <span className="text-[11px]">{t("usage.ofFive")}</span>
     </Link>
   );
 }

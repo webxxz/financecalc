@@ -1,4 +1,5 @@
 import type { CalculatorResponse } from "@/lib/api";
+import { formatCurrency, localeForCurrency } from "@/lib/currency";
 
 type RGBColor = [number, number, number];
 
@@ -12,20 +13,9 @@ const CONTENT_W = PAGE_W - MARGIN * 2;
 
 // Exclude heavy yearly arrays/tables that are better represented in charts on the web UI.
 const EXCLUDED_KEYS = new Set(["yearly_schedule", "yearly_growth", "yearly_comparison"]);
-const LOCALE_BY_CURRENCY: Record<string, string> = {
-  INR: "en-IN",
-  USD: "en-US",
-  EUR: "de-DE",
-  GBP: "en-GB",
-};
-
 function formatValue(value: number, currency: string): string {
   try {
-    return new Intl.NumberFormat(LOCALE_BY_CURRENCY[currency] ?? "en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
+    return formatCurrency(value, currency, { maximumFractionDigits: 0 });
   } catch {
     return String(value);
   }
@@ -63,7 +53,7 @@ export async function generateCalculatorPDF(
   result: CalculatorResponse,
   currency: string,
 ): Promise<void> {
-  const locale = LOCALE_BY_CURRENCY[currency] ?? "en-US";
+  const locale = localeForCurrency(currency);
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   let y = 40;

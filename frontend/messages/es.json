@@ -1,0 +1,169 @@
+{
+  "Common": {
+    "skipToContent": "Saltar al contenido",
+    "currency": "Moneda",
+    "displayCurrency": "Moneda de visualización",
+    "language": "Idioma",
+    "switchLanguage": "Cambiar idioma"
+  },
+  "Nav": {
+    "home": "Inicio de FinanceCalc",
+    "primary": "Principal",
+    "mobile": "Móvil",
+    "calculators": "Calculadoras",
+    "decide": "Laboratorio de decisiones",
+    "learn": "Aprender",
+    "dashboard": "Panel",
+    "pro": "Pro",
+    "goPro": "Hazte Pro",
+    "askAi": "Preguntar a la IA",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "menu": "Menú",
+    "usage": {
+      "proActive": "Pro activo",
+      "ofFive": "de 5 consultas de IA"
+    }
+  },
+  "Footer": {
+    "tagline": "Un motor de calculadoras transparente para las decisiones que mueven tu dinero: préstamos, inversión y planificación.",
+    "engineOperational": "Motor operativo",
+    "calculators": "Calculadoras",
+    "learn": "Aprender",
+    "company": "Empresa",
+    "allCalculators": "Las {count} calculadoras",
+    "decisionLab": "Laboratorio de decisiones",
+    "pro": "FinanceCalc Pro",
+    "dashboard": "Panel",
+    "contact": "Contacto",
+    "copyright": "© {year} FinanceCalc.app — todos los cálculos son estimaciones, no asesoramiento financiero.",
+    "builtOn": "Basado en fórmulas validadas",
+    "links": {
+      "whatIsEmi": "¿Qué es la EMI?",
+      "sipVsLumpSum": "SIP o inversión única",
+      "rentVsBuy": "Alquilar o comprar",
+      "savingIncomeTax": "Ahorrar en impuestos"
+    }
+  },
+  "Home": {
+    "eyebrow": "Decisiones financieras, con la aritmética a la vista",
+    "titleLine1": "Conoce la cifra",
+    "titleLine2": "antes de tomar",
+    "titleAccent": "la decisión.",
+    "intro": "Calculadoras para pedir prestado, invertir y planificar, con un único motor validado. Sin paneles que descifrar, sin muros de registro, sin cajas negras. Solo los datos, las matemáticas y lo que significan para ti.",
+    "ctaPrimary": "Pregunta al Laboratorio",
+    "ctaSecondary": "Ver calculadoras",
+    "calcCountLabel": "Calculadoras",
+    "signupLabel": "Registro para calcular",
+    "signupValue": "Ninguno",
+    "formulasLabel": "Fórmulas",
+    "formulasValue": "Visibles",
+    "snapshot": {
+      "eyebrow": "Resumen de EMI",
+      "badge": "Ejemplo resuelto",
+      "line": "Préstamo hipotecario · {principal} · 8,5% · 20 años",
+      "perMonth": "/mes",
+      "principal": "Capital",
+      "totalInterest": "Intereses totales",
+      "totalRepay": "Total a devolver",
+      "computedBy": "Calculado por el motor de FinanceCalc",
+      "open": "Abrir",
+      "principalShare": "Capital {pct}%",
+      "interestShare": "Intereses {pct}%"
+    },
+    "indexEyebrow": "El índice",
+    "indexHeading": "Todas las calculadoras, en un solo lugar.",
+    "viewDetails": "Ver detalles",
+    "labEyebrow": "El Laboratorio de decisiones",
+    "labHeading": "¿No sabes qué calculadora necesitas? Describe la decisión.",
+    "labBody": "El Laboratorio dirige tu pregunta al motor adecuado, compara los caminos y explica el intercambio en lenguaje sencillo; luego te da las cifras para que compruebes el cálculo.",
+    "labCta": "Abrir el Laboratorio",
+    "labSecondary": "Empezar con una calculadora",
+    "tryAsking": "Prueba a preguntar",
+    "examples": {
+      "home": "¿Comprar casa o alquilar e invertir la diferencia?",
+      "creditCard": "¿Pago la tarjeta de crédito o aumento mis inversiones?",
+      "retire": "¿Cuándo podré jubilarme con mis ahorros actuales?",
+      "refinance": "¿Refinancio mi hipoteca ahora o espero un año?"
+    },
+    "stats": {
+      "calculatorsLabel": "Calculadoras",
+      "calculatorsBody": "Préstamos, inversiones, impuestos, jubilación y divisas: todo desde un solo motor de fórmulas.",
+      "scenariosLabel": "Escenarios guiados",
+      "scenariosBody": "Alquilar o comprar, deuda o inversión, preparación para la jubilación, refinanciación y más.",
+      "methodLabel": "Método transparente",
+      "methodBody": "Cada resultado incluye el desglose, así que la aritmética nunca queda oculta."
+    },
+    "learnEyebrow": "Aprende antes de decidir",
+    "learnHeading": "Guías breves sobre los conceptos detrás de las cifras.",
+    "learnBody": "Entiende la amortización, el interés compuesto y los impuestos lo suficiente para comprobar cualquier calculadora, incluida esta.",
+    "proEyebrow": "FinanceCalc Pro",
+    "proHeading": "Decisiones ilimitadas, sin límite diario.",
+    "proBody": "Consultas de IA ilimitadas, todos los flujos de escenarios y exportaciones en PDF de las cifras que necesitas compartir.",
+    "proPerMonth": "/mes",
+    "proCta": "Unirse a la lista de espera"
+  },
+  "HealthCheck": {
+    "eyebrow": "Comprobación de 60 segundos",
+    "heading": "Encuentra la herramienta adecuada para tu próximo paso",
+    "questionOf": "Pregunta {current} de {total}",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "seeRecommendation": "Ver mi recomendación",
+    "q0": {
+      "prompt": "¿Qué te trae por aquí hoy?",
+      "options": {
+        "loan": "Quiero pedir un préstamo",
+        "savings": "Quiero hacer crecer mis ahorros",
+        "buyHome": "Quiero comprar una casa",
+        "retirement": "Quiero planificar mi jubilación",
+        "taxes": "Quiero ahorrar en impuestos"
+      }
+    },
+    "q1": {
+      "prompt": "¿Cuál es tu ingreso mensual aproximado?",
+      "options": {
+        "under": "Menos de {amount}",
+        "mid": "{min} – {max}",
+        "upper": "{min} – {max}",
+        "above": "Más de {amount}",
+        "skip": "Prefiero no decirlo"
+      }
+    },
+    "q2": {
+      "prompt": "¿Tienes préstamos actualmente?",
+      "options": {
+        "none": "Sin préstamos",
+        "homeLoan": "Hipoteca",
+        "personalCar": "Préstamo personal / coche",
+        "multiple": "Varios préstamos"
+      }
+    },
+    "q3": {
+      "prompt": "¿Cómo describirías tu experiencia invirtiendo?",
+      "options": {
+        "starter": "Estoy empezando",
+        "fdPpf": "Tengo depósitos a plazo / PPF",
+        "mutualFunds": "Invierto en fondos mutuos",
+        "stocks": "Tengo experiencia con acciones"
+      }
+    },
+    "q4": {
+      "prompt": "¿Cuál es tu objetivo financiero principal?",
+      "options": {
+        "reduceDebt": "Reducir deuda",
+        "buyHome35": "Comprar casa en 3-5 años",
+        "buildWealth": "Crear patrimonio a largo plazo",
+        "retireEarly": "Jubilarme antes",
+        "saveTax": "Ahorrar en impuestos"
+      }
+    }
+  },
+  "Chat": {
+    "examples": {
+      "prepay": "¿Debería amortizar mi hipoteca o invertir el excedente?",
+      "lumpsum": "Tengo {amount}: ¿inversión única o SIP mensual?",
+      "retire": "¿Puedo jubilarme a los 50 con {amount} ahorrados?"
+    }
+  }
+}

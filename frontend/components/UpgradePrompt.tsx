@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 type Props = {
   reason: "ai_limit" | "scenario_limit";
@@ -15,32 +15,28 @@ export default function UpgradePrompt({ reason, compact }: Props) {
 
   if (compact) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-800 dark:bg-amber-950/20">
-        <p className="text-xs text-amber-700 dark:text-amber-300">{messages[reason]}</p>
-        <Link
-          href="/pro"
-          className="shrink-0 rounded bg-amber-600 px-2 py-1 text-xs font-semibold text-white transition hover:bg-amber-700"
-        >
-          Upgrade →
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-highlight/40 bg-highlight-soft px-3 py-2">
+        <p className="text-xs text-content-secondary">{messages[reason]}</p>
+        <Link href="/pro" className="btn btn-primary btn-sm shrink-0">
+          Upgrade
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/20">
-      <p className="font-semibold text-amber-800 dark:text-amber-300">{messages[reason]}</p>
-      <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-        Upgrade to Pro for unlimited AI queries, saved goals, and PDF export.
+    <div className="rounded-xl border border-highlight/40 bg-highlight-soft p-5">
+      <p className="font-medium text-content-primary">{messages[reason]}</p>
+      <p className="mt-1 text-sm text-content-secondary">
+        Pro removes the daily caps and adds saved goals, PDF exports, and deeper analysis.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Link
-          href="/pro"
-          className="rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-700"
-        >
-          Upgrade to Pro — ₹299/month
+        <Link href="/pro" className="btn btn-primary btn-sm">
+          See Pro — ₹299/month
         </Link>
-        <p className="text-xs text-amber-600 dark:text-amber-400">Free queries reset at midnight.</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+          Free queries reset at midnight
+        </p>
       </div>
     </div>
   );

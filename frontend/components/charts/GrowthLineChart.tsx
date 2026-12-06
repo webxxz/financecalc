@@ -2,55 +2,80 @@
 
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { formatCurrency, formatNumber } from "@/lib/currency";
+
 type GrowthLineChartProps = {
   data: Array<{ year: number; invested: number; value: number }>;
   currency: string;
 };
 
-function formatYAxisTick(value: number, currency: string): string {
-  if (currency === "INR") {
-    if (value >= 10000000) return `${(value / 10000000).toFixed(1)} Cr`;
-    if (value >= 100000) return `${(value / 100000).toFixed(1)} L`;
-    if (value >= 1000) return `${(value / 1000).toFixed(1)} K`;
-    return value.toString();
-  }
-  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
-  if (value >= 1000) return `${(value / 1000).toFixed(1)}K`;
-  return value.toString();
-}
+const VALUE_COLOR = "#2f6b52";
+const INVESTED_COLOR = "#9aa39c";
+const GRID_COLOR = "rgba(120, 128, 120, 0.22)";
+const TICK_COLOR = "#8b8b80";
 
-function getCurrencyLocale(currency: string): string {
-  if (currency === "INR") return "en-IN";
-  if (currency === "EUR") return "de-DE";
-  if (currency === "GBP") return "en-GB";
-  return "en-US";
+const TOOLTIP_STYLE = {
+  background: "var(--surface)",
+  border: "1px solid var(--line)",
+  borderRadius: 10,
+  color: "var(--ink)",
+  fontSize: 12,
+  boxShadow: "0 10px 30px rgba(0, 0, 0, 0.12)",
+};
+
+function formatYAxisTick(value: number, currency: string): string {
+  try {
+    return formatCurrency(value, currency, { compact: true, maximumFractionDigits: 1 });
+  } catch {
+    return formatNumber(value, { maximumFractionDigits: 1 });
+  }
 }
 
 export default function GrowthLineChart({ data, currency }: GrowthLineChartProps) {
   return (
-    <ResponsiveContainer width="100%" height={240}>
-      <LineChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="year" label={{ value: "Year", position: "insideBottom", offset: -2 }} />
-        <YAxis tickFormatter={(value: number) => formatYAxisTick(value, currency)} />
+    <ResponsiveContainer width="100%" height={250}>
+      <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID_COLOR} vertical={false} />
+        <XAxis
+          dataKey="year"
+          tick={{ fill: TICK_COLOR, fontSize: 11 }}
+          tickLine={false}
+          axisLine={{ stroke: GRID_COLOR }}
+        />
+        <YAxis
+          tickFormatter={(value: number) => formatYAxisTick(value, currency)}
+          tick={{ fill: TICK_COLOR, fontSize: 11 }}
+          tickLine={false}
+          axisLine={false}
+          width={56}
+        />
         <Tooltip
           formatter={(value: number) =>
-            new Intl.NumberFormat(getCurrencyLocale(currency), {
-              style: "currency",
-              currency,
-              maximumFractionDigits: 0,
-            }).format(value)
+            formatCurrency(value, currency, { maximumFractionDigits: 0 })
           }
+          contentStyle={TOOLTIP_STYLE}
+          itemStyle={{ color: "var(--ink)" }}
+          labelStyle={{ color: "var(--ink-2)" }}
         />
-        <Legend />
-        <Line type="monotone" dataKey="value" name="Total Value" stroke="#6366f1" strokeWidth={2} isAnimationActive={false} />
+        <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: "var(--ink-2)" }} />
+        <Line
+          type="monotone"
+          dataKey="value"
+          name="Total value"
+          stroke={VALUE_COLOR}
+          strokeWidth={2}
+          dot={false}
+          activeDot={{ r: 4 }}
+          isAnimationActive={false}
+        />
         <Line
           type="monotone"
           dataKey="invested"
-          name="Amount Invested"
-          stroke="#94a3b8"
+          name="Invested"
+          stroke={INVESTED_COLOR}
           strokeWidth={1.5}
           strokeDasharray="4 4"
+          dot={false}
           isAnimationActive={false}
         />
       </LineChart>

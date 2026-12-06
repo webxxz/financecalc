@@ -68,9 +68,9 @@ If your taxable income (after all deductions) does not exceed:
 This makes income up to ₹7 lakh completely tax-free under the new regime.
   `.trim(),
   relatedCalculators: [
-    { href: "/calculators/tax", label: "Income Tax Calculator" },
-    { href: "/calculators/ppf", label: "PPF Calculator" },
-    { href: "/calculators/hra", label: "HRA Exemption Calculator" },
+    { href: "/in/calculators/tax", label: "Income Tax Calculator" },
+    { href: "/in/calculators/ppf", label: "PPF Calculator" },
+    { href: "/in/calculators/tax", label: "HRA Exemption Calculator" },
   ],
   faqs: [
     {

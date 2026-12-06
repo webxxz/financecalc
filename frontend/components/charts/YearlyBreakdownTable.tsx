@@ -1,54 +1,46 @@
 "use client";
 
+import { formatCurrency } from "@/lib/currency";
+
 type YearlyBreakdownTableProps = {
   rows: Array<{ year: number; principal_paid: number; interest_paid: number; balance: number }>;
   currency: string;
 };
 
-const LOCALE_BY_CURRENCY: Record<string, string> = {
-  INR: "en-IN",
-  EUR: "de-DE",
-  GBP: "en-GB",
-};
-
 export default function YearlyBreakdownTable({ rows, currency }: YearlyBreakdownTableProps) {
-  const moneyFormatter = new Intl.NumberFormat(LOCALE_BY_CURRENCY[currency] ?? "en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  });
+  const money = (value: number) => formatCurrency(value, currency, { maximumFractionDigits: 0 });
 
   return (
-    <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
+    <div className="max-h-72 overflow-y-auto rounded-lg border border-line">
       <table className="w-full border-collapse text-sm">
-        <thead className="sticky top-0 bg-zinc-50 dark:bg-zinc-800">
+        <thead className="sticky top-0 z-10 bg-surface-subtle">
           <tr>
-            <th className="border-b border-zinc-200 px-3 py-2 text-left font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+            <th className="border-b border-line px-3 py-2.5 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
               Year
             </th>
-            <th className="border-b border-zinc-200 px-3 py-2 text-left font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
-              Principal Paid
+            <th className="border-b border-line px-3 py-2.5 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+              Principal
             </th>
-            <th className="border-b border-zinc-200 px-3 py-2 text-left font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
-              Interest Paid
+            <th className="border-b border-line px-3 py-2.5 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+              Interest
             </th>
-            <th className="border-b border-zinc-200 px-3 py-2 text-left font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
-              Outstanding Balance
+            <th className="border-b border-line px-3 py-2.5 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+              Balance
             </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.year} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-              <td className="border-b border-zinc-100 px-3 py-2 text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">{row.year}</td>
-              <td className="border-b border-zinc-100 px-3 py-2 text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
-                {moneyFormatter.format(row.principal_paid)}
+            <tr key={row.year} className="transition-colors hover:bg-surface-subtle">
+              <td className="border-b border-line px-3 py-2 metric text-content-secondary">{row.year}</td>
+              <td className="border-b border-line px-3 py-2 text-right metric text-content-secondary">
+                {money(row.principal_paid)}
               </td>
-              <td className="border-b border-zinc-100 px-3 py-2 text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
-                {moneyFormatter.format(row.interest_paid)}
+              <td className="border-b border-line px-3 py-2 text-right metric text-content-secondary">
+                {money(row.interest_paid)}
               </td>
-              <td className="border-b border-zinc-100 px-3 py-2 text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
-                {moneyFormatter.format(row.balance)}
+              <td className="border-b border-line px-3 py-2 text-right metric font-medium text-content-primary">
+                {money(row.balance)}
               </td>
             </tr>
           ))}

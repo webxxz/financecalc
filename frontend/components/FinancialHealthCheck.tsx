@@ -1,75 +1,58 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
+import { useRouter } from "@/i18n/navigation";
 import { trackEvent } from "@/lib/analytics";
+import { formatCurrency } from "@/lib/currency";
+import { useCurrency } from "@/lib/currency-context";
 
 type Question = {
-  id: number;
-  prompt: string;
-  options: { key: string; label: string; route?: string }[];
+  key: "q0" | "q1" | "q2" | "q3" | "q4";
+  options: { key: string; route?: string }[];
 };
 
 const FHC_COMPLETED_KEY = "fhc_completed";
 
 const QUESTIONS: Question[] = [
   {
-    id: 0,
-    prompt: "What brings you here today?",
+    key: "q0",
     options: [
-      { key: "loan", label: "I want to take a loan", route: "/calculators/emi" },
-      { key: "savings", label: "I want to grow my savings", route: "/calculators/sip" },
-      { key: "buy_home", label: "I want to buy a home", route: "/decide?scenario=rent_vs_buy" },
-      { key: "retirement", label: "I want to plan for retirement", route: "/decide?scenario=early_retirement" },
-      { key: "taxes", label: "I want to save on taxes", route: "/calculators/tax" },
+      { key: "loan", route: "/calculators/emi" },
+      { key: "savings", route: "/in/calculators/sip" },
+      { key: "buyHome", route: "/decide?scenario=rent_vs_buy" },
+      { key: "retirement", route: "/decide?scenario=early_retirement" },
+      { key: "taxes", route: "/in/calculators/tax" },
     ],
   },
   {
-    id: 1,
-    prompt: "What is your monthly income roughly?",
-    options: [
-      { key: "under_50k", label: "Under ₹50,000" },
-      { key: "50k_100k", label: "₹50,000 – ₹1,00,000" },
-      { key: "100k_250k", label: "₹1,00,000 – ₹2,50,000" },
-      { key: "above_250k", label: "Above ₹2,50,000" },
-      { key: "skip", label: "I'd rather not say" },
-    ],
+    key: "q1",
+    options: [{ key: "under" }, { key: "mid" }, { key: "upper" }, { key: "above" }, { key: "skip" }],
   },
   {
-    id: 2,
-    prompt: "Do you currently have any loans?",
-    options: [
-      { key: "none", label: "No loans" },
-      { key: "home_loan", label: "Home loan" },
-      { key: "personal_car", label: "Personal / car loan" },
-      { key: "multiple", label: "Multiple loans" },
-    ],
+    key: "q2",
+    options: [{ key: "none" }, { key: "homeLoan" }, { key: "personalCar" }, { key: "multiple" }],
   },
   {
-    id: 3,
-    prompt: "How would you describe your investment experience?",
-    options: [
-      { key: "starter", label: "I'm just starting out" },
-      { key: "fd_ppf", label: "I have FD / PPF" },
-      { key: "mutual_funds", label: "I invest in mutual funds" },
-      { key: "stocks", label: "I'm experienced with stocks" },
-    ],
+    key: "q3",
+    options: [{ key: "starter" }, { key: "fdPpf" }, { key: "mutualFunds" }, { key: "stocks" }],
   },
   {
-    id: 4,
-    prompt: "What is your primary financial goal?",
+    key: "q4",
     options: [
-      { key: "reduce_debt", label: "Reduce debt" },
-      { key: "buy_home_3_5", label: "Buy a home in 3-5 years" },
-      { key: "build_wealth", label: "Build wealth long term" },
-      { key: "retire_early", label: "Retire early" },
-      { key: "save_tax", label: "Save on taxes" },
+      { key: "reduceDebt" },
+      { key: "buyHome35" },
+      { key: "buildWealth" },
+      { key: "retireEarly" },
+      { key: "saveTax" },
     ],
   },
 ];
 
 export default function FinancialHealthCheck() {
+  const t = useTranslations("HealthCheck");
+  const { currency, locale } = useCurrency();
   const router = useRouter();
   const [isVisible, setIsVisible] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -85,6 +68,26 @@ export default function FinancialHealthCheck() {
 
   const activeQuestion = QUESTIONS[currentQuestion];
   const progress = ((currentQuestion + 1) / QUESTIONS.length) * 100;
+  const money = (value: number) => formatCurrency(value, currency, { locale, maximumFractionDigits: 0 });
+
+  const optionLabel = (question: Question, optionKey: string) => {
+    if (question.key === "q1") {
+      switch (optionKey) {
+        case "under":
+          return t("q1.options.under", { amount: money(50_000) });
+        case "mid":
+          return t("q1.options.mid", { min: money(50_000), max: money(100_000) });
+        case "upper":
+          return t("q1.options.upper", { min: money(100_000), max: money(250_000) });
+        case "above":
+          return t("q1.options.above", { amount: money(250_000) });
+        default:
+          return t("q1.options.skip");
+      }
+    }
+    return t(`${question.key}.options.${optionKey}`);
+  };
+
   const firstAnswerRoute = useMemo(() => {
     const firstAnswer = answers[0];
     if (!firstAnswer) return "/calculators/emi";
@@ -109,28 +112,24 @@ export default function FinancialHealthCheck() {
   if (!isVisible) return null;
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="mb-4">
-        <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">60-second Financial Health Check</p>
-        <h2 className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Find the right tool for your next step</h2>
-      </div>
+    <section className="card p-6 md:p-8">
+      <p className="eyebrow">{t("eyebrow")}</p>
+      <h2 className="display-tight mt-2 text-2xl">{t("heading")}</h2>
 
-      <div className="mb-6">
-        <div className="mb-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-          <span>
-            Question {currentQuestion + 1} of {QUESTIONS.length}
-          </span>
+      <div className="mt-6">
+        <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+          <span>{t("questionOf", { current: currentQuestion + 1, total: QUESTIONS.length })}</span>
           <span>{Math.round(progress)}%</span>
         </div>
-        <div className="h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
-          <div className="h-2 rounded-full bg-indigo-600 transition-all" style={{ width: `${progress}%` }} />
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-inset">
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
-      <div className="space-y-4">
-        <h3 className="text-lg font-medium text-zinc-900 dark:text-zinc-100">{activeQuestion.prompt}</h3>
+      <div className="mt-6 space-y-4">
+        <h3 className="display-tight text-xl">{t(`${activeQuestion.key}.prompt`)}</h3>
 
-        <div className="grid gap-3">
+        <div className="grid gap-2">
           {activeQuestion.options.map((option) => {
             const isSelected = answers[currentQuestion] === option.key;
             return (
@@ -138,13 +137,14 @@ export default function FinancialHealthCheck() {
                 key={option.key}
                 type="button"
                 onClick={() => onSelect(option.key)}
-                className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
+                aria-pressed={isSelected}
+                className={`rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
                   isSelected
-                    ? "border-indigo-500 bg-indigo-50 text-indigo-900 dark:border-indigo-400 dark:bg-indigo-950/40 dark:text-indigo-100"
-                    : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    ? "border-accent bg-accent-soft text-content-primary"
+                    : "border-line bg-surface text-content-secondary hover:border-line-strong hover:text-content-primary"
                 }`}
               >
-                {option.label}
+                {optionLabel(activeQuestion, option.key)}
               </button>
             );
           })}
@@ -152,13 +152,8 @@ export default function FinancialHealthCheck() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={currentQuestion === 0}
-          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-        >
-          Back
+        <button type="button" onClick={onBack} disabled={currentQuestion === 0} className="btn btn-secondary btn-sm">
+          {t("back")}
         </button>
 
         {currentQuestion === QUESTIONS.length - 1 ? (
@@ -166,18 +161,18 @@ export default function FinancialHealthCheck() {
             type="button"
             onClick={onGetRecommendation}
             disabled={!answers[currentQuestion]}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
-            See my recommendation
+            {t("seeRecommendation")}
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setCurrentQuestion((prev) => Math.min(QUESTIONS.length - 1, prev + 1))}
             disabled={!answers[currentQuestion]}
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="btn btn-primary btn-sm"
           >
-            Next
+            {t("next")}
           </button>
         )}
       </div>

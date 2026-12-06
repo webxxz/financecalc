@@ -5,27 +5,29 @@ import { toast } from "sonner";
 
 import { sendContactMessage } from "@/lib/api";
 
+type Status = { tone: "success" | "error"; message: string } | null;
+
 export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<Status>(null);
   const [loading, setLoading] = useState(false);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setLoading(true);
-    setStatus("");
+    setStatus(null);
     try {
       await sendContactMessage({ name, email, message });
-      setStatus("Message sent successfully.");
+      setStatus({ tone: "success", message: "Message sent. We usually reply within two business days." });
       toast.success("Message sent successfully.");
       setName("");
       setEmail("");
       setMessage("");
     } catch (err) {
       const failureMessage = err instanceof Error ? err.message : "Unable to send message.";
-      setStatus(failureMessage);
+      setStatus({ tone: "error", message: failureMessage });
       toast.error(failureMessage);
     } finally {
       setLoading(false);
@@ -33,39 +35,71 @@ export default function ContactForm() {
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <h1 className="text-2xl font-semibold">Contact FinanceCalc</h1>
-      <input
-        required
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Your name"
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
-      />
-      <input
-        required
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="Your email"
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
-      />
-      <textarea
-        required
-        minLength={10}
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        placeholder="How can we help?"
-        className="h-32 w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
-      />
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
-      >
-        {loading ? "Sending..." : "Send message"}
+    <form onSubmit={onSubmit} className="card space-y-4 p-6 md:p-8">
+      <div>
+        <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-content-primary">
+          Name
+        </label>
+        <input
+          id="contact-name"
+          required
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Your name"
+          className="field"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-content-primary">
+          Email
+        </label>
+        <input
+          id="contact-email"
+          required
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="your@email.com"
+          className="field"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium text-content-primary">
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          required
+          minLength={10}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="How can we help?"
+          className="field min-h-32 resize-y"
+        />
+      </div>
+
+      <button type="submit" disabled={loading} className="btn btn-primary">
+        {loading ? "Sending…" : "Send message"}
       </button>
-      {status ? <p className="text-sm text-zinc-700 dark:text-zinc-300">{status}</p> : null}
+
+      <div aria-live="polite">
+        {status ? (
+          <p
+            role={status.tone === "error" ? "alert" : "status"}
+            className={`rounded-lg border px-4 py-3 text-sm ${
+              status.tone === "success"
+                ? "border-success/30 bg-success-soft text-success"
+                : "border-danger/30 bg-danger-soft text-danger"
+            }`}
+          >
+            {status.message}
+          </p>
+        ) : null}
+      </div>
     </form>
   );
 }

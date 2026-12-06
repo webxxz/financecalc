@@ -48,28 +48,16 @@ export default function ShareResult({ title, summary, url }: Props) {
   };
 
   return (
-    <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-      <p className="mb-3 text-sm font-semibold">Share this result</p>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm font-medium text-content-primary">Share this result</p>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
-          {copied ? "Copied!" : "Copy Link"}
+        <button type="button" onClick={handleCopy} className="btn btn-secondary btn-sm">
+          {copied ? "Copied!" : "Copy link"}
         </button>
-        <button
-          type="button"
-          onClick={handleWhatsApp}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
-          Share on WhatsApp
+        <button type="button" onClick={handleWhatsApp} className="btn btn-secondary btn-sm">
+          WhatsApp
         </button>
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
+        <button type="button" onClick={handleDownload} className="btn btn-ghost btn-sm">
           Download TXT
         </button>
       </div>

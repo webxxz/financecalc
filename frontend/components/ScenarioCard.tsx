@@ -200,23 +200,27 @@ export default function ScenarioCard({ scenario }: Props) {
 
   if (!config) {
     return (
-      <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="card p-5">
         <h3 className="text-base font-semibold">Scenario unavailable</h3>
       </section>
     );
   }
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-      <h3 className="text-base font-semibold">{config.title}</h3>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{config.description}</p>
+    <section className="card p-5 md:p-6">
+      <h3 className="display-tight text-lg">{config.title}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-content-secondary">{config.description}</p>
 
-      <form className="mt-4 grid gap-3" onSubmit={handleSubmit}>
+      <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
         {config.fields.map((field) =>
           field.type === "checkbox" ? (
-            <label key={field.name} className="flex items-center gap-2 text-sm">
+            <label
+              key={field.name}
+              className="flex items-center gap-2.5 text-sm text-content-primary sm:col-span-2"
+            >
               <input
                 type="checkbox"
+                className="size-4 rounded border-line-strong accent-[var(--accent)]"
                 checked={(values[field.name] ?? config.defaults[field.name]) === "true"}
                 onChange={(event) =>
                   setValues((prev) => ({ ...prev, [field.name]: event.target.checked ? "true" : "false" }))
@@ -225,40 +229,40 @@ export default function ScenarioCard({ scenario }: Props) {
               {field.label}
             </label>
           ) : (
-            <label key={field.name} className="space-y-1 text-sm">
-              <span className="block text-zinc-700 dark:text-zinc-200">{field.label}</span>
+            <label key={field.name} className="block text-sm">
+              <span className="mb-1.5 block font-medium text-content-primary">{field.label}</span>
               <input
                 type="number"
                 min={field.min}
                 step={field.step ?? "any"}
                 value={values[field.name] ?? config.defaults[field.name] ?? ""}
                 onChange={(event) => setValues((prev) => ({ ...prev, [field.name]: event.target.value }))}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                className="field field-mono"
                 required
               />
             </label>
           ),
         )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-        >
-          {loading ? "Running..." : "Run Scenario"}
-        </button>
+        <div className="sm:col-span-2">
+          <button type="submit" disabled={loading} className="btn btn-primary w-full sm:w-auto">
+            {loading ? "Running…" : "Run scenario"}
+          </button>
+        </div>
       </form>
 
       {error === "__limit_reached__" ? (
-        <div className="mt-3">
+        <div className="mt-4">
           <UpgradePrompt reason="scenario_limit" />
         </div>
       ) : error ? (
-        <p className="mt-3 text-sm text-red-600">{error}</p>
+        <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+          {error}
+        </p>
       ) : null}
 
       {result ? (
-        <div className="mt-4">
+        <div className="mt-6 border-t border-line pt-6">
           <ScenarioResultDisplay result={result} currency={currency} />
         </div>
       ) : null}

@@ -42,9 +42,6 @@ function mapAuthError(error: unknown): string {
   return "Authentication failed. Please try again.";
 }
 
-const inputClass =
-  "w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-offset-2 focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-950";
-
 export default function EmailPasswordAuth() {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -119,35 +116,43 @@ export default function EmailPasswordAuth() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-sm text-left">
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg border border-zinc-300 p-1 dark:border-zinc-700">
+    <div className="w-full max-w-sm">
+      <div
+        role="tablist"
+        aria-label="Authentication mode"
+        className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-line bg-surface-subtle p-1"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === "signin"}
           onClick={() => switchMode("signin")}
-          className={`rounded-md px-3 py-2 text-sm font-medium transition ${
+          className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
             mode === "signin"
-              ? "bg-indigo-600 text-white"
-              : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              ? "bg-surface text-content-primary shadow-sm"
+              : "text-content-secondary hover:text-content-primary"
           }`}
         >
           Sign in
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === "signup"}
           onClick={() => switchMode("signup")}
-          className={`rounded-md px-3 py-2 text-sm font-medium transition ${
+          className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
             mode === "signup"
-              ? "bg-indigo-600 text-white"
-              : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              ? "bg-surface text-content-primary shadow-sm"
+              : "text-content-secondary hover:text-content-primary"
           }`}
         >
           Create account
         </button>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-3">
+      <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label htmlFor="auth-email" className="mb-1 block text-sm font-medium">
+          <label htmlFor="auth-email" className="mb-1.5 block text-sm font-medium text-content-primary">
             Email
           </label>
           <input
@@ -157,12 +162,12 @@ export default function EmailPasswordAuth() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className={inputClass}
+            className="field"
           />
         </div>
 
         <div>
-          <label htmlFor="auth-password" className="mb-1 block text-sm font-medium">
+          <label htmlFor="auth-password" className="mb-1.5 block text-sm font-medium text-content-primary">
             Password
           </label>
           <input
@@ -173,13 +178,13 @@ export default function EmailPasswordAuth() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className={inputClass}
+            className="field"
           />
         </div>
 
         {mode === "signup" ? (
           <div>
-            <label htmlFor="auth-confirm-password" className="mb-1 block text-sm font-medium">
+            <label htmlFor="auth-confirm-password" className="mb-1.5 block text-sm font-medium text-content-primary">
               Confirm password
             </label>
             <input
@@ -190,17 +195,13 @@ export default function EmailPasswordAuth() {
               required
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className={inputClass}
+              className="field"
             />
           </div>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={loading || !configured}
-          className="w-full rounded-md bg-indigo-600 px-4 py-2 font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
-        >
-          {loading ? "Please wait..." : mode === "signin" ? "Sign in" : "Create account"}
+        <button type="submit" disabled={loading || !configured} className="btn btn-primary w-full">
+          {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
         </button>
       </form>
 
@@ -209,17 +210,27 @@ export default function EmailPasswordAuth() {
           type="button"
           onClick={onForgotPassword}
           disabled={loading || !configured}
-          className="mt-3 text-xs text-indigo-600 hover:underline disabled:opacity-50"
+          className="mt-3 text-sm text-content-secondary underline-offset-4 transition-colors hover:text-content-primary hover:underline disabled:opacity-50"
         >
           Forgot password?
         </button>
       ) : null}
 
-      {!configured ? (
-        <p className="mt-3 text-sm text-red-500">Authentication is not configured.</p>
-      ) : null}
-      {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
-      {message ? <p className="mt-3 text-sm text-emerald-500">{message}</p> : null}
+      <div aria-live="polite" className="mt-4 space-y-2 text-sm">
+        {!configured ? (
+          <p className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-danger">
+            Authentication is not configured.
+          </p>
+        ) : null}
+        {error ? (
+          <p role="alert" className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-danger">
+            {error}
+          </p>
+        ) : null}
+        {message ? (
+          <p className="rounded-md border border-success/30 bg-success-soft px-3 py-2 text-success">{message}</p>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -1,15 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
 
-export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
-  const localeCookie = request.cookies.get("fc_locale")?.value;
-  if (!localeCookie) {
-    const locale = request.headers.get("accept-language")?.split(",")[0] || "en-US";
-    response.cookies.set("fc_locale", locale, { httpOnly: false, sameSite: "lax", path: "/" });
-  }
-  return response;
-}
+import { routing } from "./i18n/routing";
+
+export default createMiddleware(routing);
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
 };

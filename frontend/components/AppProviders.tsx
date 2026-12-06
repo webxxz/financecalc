@@ -12,7 +12,18 @@ export default function AppProviders({ children }: { children: React.ReactNode }
       <AppErrorBoundary>
         <CurrencyProvider>
           {children}
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster
+            position="top-right"
+            closeButton
+            theme="system"
+            toastOptions={{
+              style: {
+                background: "var(--surface)",
+                color: "var(--ink)",
+                border: "1px solid var(--line)",
+              },
+            }}
+          />
         </CurrencyProvider>
       </AppErrorBoundary>
     </UsageProvider>

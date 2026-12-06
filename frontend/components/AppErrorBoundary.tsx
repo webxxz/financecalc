@@ -28,14 +28,11 @@ export default class AppErrorBoundary extends Component<AppErrorBoundaryProps, A
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto max-w-2xl rounded-2xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950/40">
-          <h2 className="text-xl font-semibold">Something went wrong</h2>
-          <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">Please refresh or try again in a moment.</p>
-          <button
-            type="button"
-            onClick={this.reset}
-            className="mt-4 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-          >
+        <div className="mx-auto max-w-lg py-16 text-center">
+          <p className="eyebrow justify-center">Error</p>
+          <h2 className="display-tight mt-4 text-2xl">Something went wrong</h2>
+          <p className="mt-2 text-sm text-content-secondary">Refresh the page or try again in a moment.</p>
+          <button type="button" onClick={this.reset} className="btn btn-primary mt-6">
             Try again
           </button>
         </div>

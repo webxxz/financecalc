@@ -6,10 +6,12 @@ import { toast } from "sonner";
 
 import { askAssistant, postCalculator, saveCalculation, type CalculatorResponse } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
+import { formatCurrency, formatNumber } from "@/lib/currency";
 import { useCurrency } from "@/lib/currency-context";
 import { auth } from "@/lib/firebase-client";
 import { useUsage } from "@/lib/usage-context";
 import ChartCard from "@/components/ChartCard";
+import CurrencySelect from "@/components/CurrencySelect";
 
 const EmiBreakdownChart = dynamic(() => import("@/components/charts/EmiBreakdownChart"), { ssr: false });
 const GrowthLineChart = dynamic(() => import("@/components/charts/GrowthLineChart"), { ssr: false });
@@ -26,44 +28,63 @@ type FieldConfig = {
   max?: number;
   step?: number;
   showSlider?: boolean;
+  defaultValue?: number;
 };
 
 type CalculatorUIProps = {
   title: string;
   description: string;
   endpoint:
+    | "/api/apr"
+    | "/api/balance-transfer"
+    | "/api/break-even"
     | "/api/budget"
+    | "/api/cagr"
     | "/api/car-loan"
     | "/api/compound-interest"
     | "/api/credit-card-payoff"
     | "/api/currency-convert"
+    | "/api/credit-utilization"
+    | "/api/cash-runway"
+    | "/api/debt-consolidation"
     | "/api/debt-payoff"
+    | "/api/dscr"
+    | "/api/life-cover"
+    | "/api/dividend-reinvestment"
+    | "/api/emergency-fund"
     | "/api/emi"
+    | "/api/freelance-rate"
+    | "/api/extra-payment"
     | "/api/fd"
     | "/api/home-loan-eligibility"
     | "/api/inflation"
     | "/api/investment-growth"
+    | "/api/loan-comparison"
     | "/api/loan-interest-rate"
     | "/api/loan-tenure"
     | "/api/mortgage"
+    | "/api/overtime-pay"
+    | "/api/mortgage-affordability"
+    | "/api/rent-vs-buy"
+    | "/api/rental-cash-flow"
+    | "/api/rental-yield"
     | "/api/mortgage-refinance"
     | "/api/net-worth"
     | "/api/ppf"
     | "/api/rd"
+    | "/api/retirement-corpus"
     | "/api/retirement-withdrawal"
+    | "/api/roi"
+    | "/api/salary-hourly"
+    | "/api/savings-goal"
     | "/api/sip"
+    | "/api/swp"
     | "/api/tax";
   fields: FieldConfig[];
+  primaryMetric?: string;
 };
 
-const SUPPORTED_CURRENCIES = ["USD", "INR", "EUR", "GBP"] as const;
 const MAX_SUMMARY_LENGTH = 600;
-const CURRENCY_LOCALE: Record<(typeof SUPPORTED_CURRENCIES)[number], string> = {
-  USD: "en-US",
-  INR: "en-IN",
-  EUR: "de-DE",
-  GBP: "en-GB",
-};
 const MONEY_FIELDS = new Set([
   "annual_contribution",
   "annual_income",
@@ -146,60 +167,210 @@ const MONEY_FIELDS = new Set([
   "total_monthly_housing_cost",
   "total_payment",
   "total_tax",
+  "converted_amount",
+  "loan_amount_a",
+  "loan_amount_b",
+  "emi_a",
+  "emi_b",
+  "total_payment_a",
+  "total_payment_b",
+  "total_interest_a",
+  "total_interest_b",
+  "monthly_difference",
+  "total_cost_difference",
+  "new_monthly_payment",
+  "new_total_interest",
+  "interest_saved",
+  "total_paid",
+  "new_total_paid",
+  "upfront_fees",
+  "net_proceeds",
+  "total_cost",
+  "monthly_debts",
+  "max_monthly_housing_payment",
+  "max_loan",
+  "max_property_price",
+  "estimated_total_interest",
+  "absolute_gain",
+  "total_value",
+  "net_profit",
+  "total_dividends",
+  "annual_dividend_income",
+  "total_gain",
+  "current_monthly_expenses",
+  "future_monthly_expenses",
+  "future_annual_expenses",
+  "required_corpus",
+  "monthly_withdrawal",
+  "total_withdrawn",
+  "total_interest_earned",
+  "annual_salary",
+  "hourly_rate",
+  "daily_rate",
+  "weekly_income",
+  "monthly_income",
+  "overtime_hourly_rate",
+  "regular_pay",
+  "overtime_pay",
+  "total_weekly_pay",
+  "regular_annual_pay",
+  "overtime_annual_pay",
+  "total_annual_pay",
+  "annual_revenue_needed",
+  "monthly_revenue_needed",
+  "effective_take_home_rate",
+  "target_fund",
+  "gap",
+  "excess",
+  "monthly_contribution",
+  "total_contributions",
+  "interest_earned",
+  "current_savings_future_value",
+  "monthly_mortgage_payment",
+  "total_rent_paid",
+  "total_ownership_paid",
+  "loan_balance_after",
+  "home_value_after",
+  "equity_built",
+  "net_cost_of_buying",
+  "difference",
+  "annual_rent",
+  "effective_annual_rent",
+  "net_operating_income",
+  "monthly_cash_flow",
+  "effective_monthly_rent",
+  "net_monthly_cash_flow",
+  "annual_cash_flow",
+  "total_credit_limit",
+  "total_balance",
+  "target_balance",
+  "amount_to_reduce",
+  "available_credit",
+  "transferred_balance",
+  "monthly_payment",
+  "interest_current",
+  "interest_promo",
+  "interest_saved",
+  "monthly_payment_new",
+  "current_total_interest",
+  "consolidation_total_interest",
+  "monthly_savings",
+  "consolidation_loan_amount",
+  "break_even_revenue",
+  "contribution_margin",
+  "net_burn",
+  "surplus_after_debt",
+  "monthly_debt_service",
+  "annual_debt_service",
+  "income_replacement",
+  "total_obligations",
+  "total_resources",
+  "coverage_gap",
 ]);
+const PERCENT_FIELDS = new Set([
+  "apr_percent",
+  "nominal_apr_percent",
+  "fee_impact_percent",
+  "dti_used_percent",
+  "down_payment_percent",
+  "cagr_percent",
+  "roi_percent",
+  "dividend_yield_percent",
+  "safe_withdrawal_rate",
+  "gross_yield_percent",
+  "net_yield_percent",
+  "expense_ratio_percent",
+  "current_utilization_percent",
+  "target_utilization_percent",
+  "contribution_margin_percent",
+]);
+const SUFFIX_FIELDS: Record<string, string> = {
+  base_months: " months",
+  new_months: " months",
+  months_saved: " months",
+  months_sustained: " months",
+  years_sustained: " years",
+  working_hours_per_year: " hours",
+  billable_hours_per_year: " hours",
+  months_covered: " months",
+  months: " months",
+  payback_years: " years",
+  months_current: " months",
+  months_promo: " months",
+  break_even_units: " units",
+  runway_months: " months",
+};
 const EXCLUDED_FROM_TABLE = new Set(["yearly_schedule", "yearly_growth", "yearly_comparison"]);
 
-function formatINRCurrency(value: number): string {
-  const isNegative = value < 0;
-  const abs = Math.abs(value);
-  const [intPart, decPart] = abs.toFixed(2).split(".");
-  const lastThree = intPart.slice(-3);
-  const remaining = intPart.slice(0, -3);
-  const formatted =
-    remaining.length > 0
-      ? remaining.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + lastThree
-      : lastThree;
-  return (isNegative ? "-" : "") + "₹" + formatted + "." + decPart;
+const PRIMARY_METRICS = [
+  "monthly_emi",
+  "monthly_mortgage_payment",
+  "monthly_payment",
+  "monthly_emi_at_max",
+  "net_worth",
+  "maturity_amount",
+  "future_value",
+  "projected_retirement_corpus",
+  "required_nest_egg",
+  "sustainable_monthly_withdrawal_from_current",
+  "net_income_after_tax",
+  "total_tax",
+  "max_eligible_loan",
+  "max_property_value",
+  "total_debt",
+  "converted_amount",
+  "payment_needed_for_36_month_payoff",
+  "total_interest",
+  "total_amount_paid",
+  "total_deposited",
+  "total_invested",
+  "savings",
+  "funding_gap",
+];
+
+function humanize(key: string): string {
+  const words = key.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function formatFieldValue(
-  key: string,
-  value: unknown,
-  currency: (typeof SUPPORTED_CURRENCIES)[number]
-): string {
+function formatFieldValue(key: string, value: unknown, currency: string, locale: string): string {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value !== "number") return String(value);
   const normalizedKey = key.toLowerCase();
-  const isMoneyLike = MONEY_FIELDS.has(normalizedKey);
 
-  if (isMoneyLike) {
-    let formatted: string;
-    if (currency === "INR") {
-      formatted = formatINRCurrency(value);
-      if (value >= 10000000) {
-        formatted += " (" + (value / 10000000).toFixed(2) + " Cr)";
-      } else if (value >= 100000) {
-        formatted += " (" + (value / 100000).toFixed(2) + " L)";
-      }
-    } else {
-      formatted = new Intl.NumberFormat(CURRENCY_LOCALE[currency], {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 2,
-      }).format(value);
-    }
-    return formatted;
+  if (PERCENT_FIELDS.has(normalizedKey)) {
+    return `${formatNumber(value, { locale, maximumFractionDigits: 2 })}%`;
   }
-  return new Intl.NumberFormat(CURRENCY_LOCALE[currency], { maximumFractionDigits: 2 }).format(value);
+  const suffix = SUFFIX_FIELDS[normalizedKey];
+  if (suffix) {
+    return `${formatNumber(value, { locale, maximumFractionDigits: 1 })}${suffix}`;
+  }
+  if (MONEY_FIELDS.has(normalizedKey)) {
+    return formatCurrency(value, currency, { locale, maximumFractionDigits: 2 });
+  }
+  return formatNumber(value, { locale, maximumFractionDigits: 2 });
 }
 
-export default function CalculatorUI({ title, description, endpoint, fields }: CalculatorUIProps) {
-  const [values, setValues] = useState<Record<string, string>>({});
+export default function CalculatorUI({
+  title,
+  description,
+  endpoint,
+  fields,
+  primaryMetric,
+}: CalculatorUIProps) {
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      fields
+        .filter((field) => field.defaultValue !== undefined)
+        .map((field) => [field.name, String(field.defaultValue)])
+    )
+  );
   const [result, setResult] = useState<CalculatorResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [assistant, setAssistant] = useState<CalculatorResponse | null>(null);
   const [assistantLoading, setAssistantLoading] = useState(false);
-  const { currency, setCurrency } = useCurrency();
+  const { currency, locale } = useCurrency();
   const { consumeAIQuery } = useUsage();
 
   const payload = useMemo(() => {
@@ -292,210 +463,287 @@ export default function CalculatorUI({ title, description, endpoint, fields }: C
           balance: number;
         }>)
       : null;
-  const totalInterest = typeof result?.result["total_interest"] === "number" ? result.result["total_interest"] : undefined;
-  const totalPayment = typeof result?.result["total_payment"] === "number" ? result.result["total_payment"] : undefined;
+  const totalInterest =
+    typeof result?.result["total_interest"] === "number" ? result.result["total_interest"] : undefined;
+  const totalPayment =
+    typeof result?.result["total_payment"] === "number" ? result.result["total_payment"] : undefined;
   const showEmiChart =
     typeof result?.result["monthly_emi"] === "number" && totalInterest !== undefined && totalPayment !== undefined;
   const emiChartData = showEmiChart ? { principal: totalPayment - totalInterest, totalInterest } : null;
 
+  const numericEntries = result
+    ? Object.entries(result.result).filter(
+        ([key, value]) =>
+          !EXCLUDED_FROM_TABLE.has(key) && (typeof value === "number" || typeof value === "string" || typeof value === "boolean")
+      )
+    : [];
+
+  const primaryKey =
+    primaryMetric && result?.result[primaryMetric] !== undefined
+      ? primaryMetric
+      : numericEntries.length > 0
+        ? PRIMARY_METRICS.find((key) => numericEntries.some(([entryKey]) => entryKey === key)) ?? numericEntries[0][0]
+        : null;
+  const primaryValue = primaryKey ? result?.result[primaryKey] : undefined;
+  const secondaryEntries = numericEntries.filter(([key]) => key !== primaryKey);
+
+  const hasCharts = Boolean(emiChartData || growthData?.length || scheduleData?.length);
+
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">{description}</p>
+    <section className="card overflow-hidden">
+      <header className="flex flex-wrap items-start justify-between gap-5 border-b border-line p-6 md:p-8">
+        <div className="max-w-xl">
+          <p className="eyebrow">Calculator</p>
+          <h1 className="display-tight mt-3 text-3xl md:text-4xl">{title}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-content-secondary">{description}</p>
         </div>
-        <label className="text-sm">
-          <span className="mr-2">Currency</span>
-          <select
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value as (typeof SUPPORTED_CURRENCIES)[number])}
-          >
-            {SUPPORTED_CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+        <CurrencySelect />
+      </header>
 
-      <form onSubmit={onSubmit} className="grid gap-4 md:grid-cols-2">
-        {fields.map((field) => {
-          const sliderEnabled = field.showSlider && field.type !== "text";
-          const currentValue = values[field.name] ?? "";
-          const sliderDefaultValue = field.min !== undefined ? String(field.min) : "";
-          const sliderValue = currentValue === "" ? sliderDefaultValue : currentValue;
+      <div className="grid lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+        <div className="border-b border-line p-6 md:p-8 lg:border-b-0 lg:border-r">
+          <div className="lg:sticky lg:top-24">
+            <form onSubmit={onSubmit} className="grid gap-5">
+              {fields.map((field) => {
+                const sliderEnabled = field.showSlider && field.type !== "text";
+                const currentValue = values[field.name] ?? "";
+                const sliderDefaultValue = field.min !== undefined ? String(field.min) : "";
+                const sliderValue = currentValue === "" ? sliderDefaultValue : currentValue;
 
-          return (
-            <div key={field.name} className="text-sm">
-            <label htmlFor={`${field.name}-input`} className="mb-1 block font-medium">
-              {field.label}
-            </label>
-            <input
-              id={`${field.name}-input`}
-              type={field.type || "number"}
-              min={field.min}
-              max={field.max}
-              step={field.step ?? "any"}
-              placeholder={field.placeholder}
-              value={sliderEnabled ? sliderValue : currentValue}
-              onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
-              required
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 outline-none ring-offset-2 focus:ring-2 focus:ring-indigo-500 dark:border-zinc-700 dark:bg-zinc-950"
-            />
-            {sliderEnabled ? (
-              <div className="mt-2">
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="text-xs text-zinc-600 dark:text-zinc-300">
-                    {field.label}
-                  </span>
-                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
-                    {sliderValue}
-                  </span>
-                </div>
-                <input
-                  id={`${field.name}-slider`}
-                  type="range"
-                  min={field.min}
-                  max={field.max}
-                  step={field.step ?? "any"}
-                  value={sliderValue}
-                  onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
-                  aria-label={`${field.label} value`}
-                  className="mt-1 w-full accent-indigo-600"
-                />
-              </div>
-            ) : null}
-            </div>
-          );
-        })}
+                return (
+                  <div key={field.name} className="text-sm">
+                    <label htmlFor={`${field.name}-input`} className="mb-1.5 block font-medium text-content-primary">
+                      {field.label}
+                    </label>
+                    <input
+                      id={`${field.name}-input`}
+                      type={field.type || "number"}
+                      min={field.min}
+                      max={field.max}
+                      step={field.step ?? "any"}
+                      placeholder={field.placeholder}
+                      value={sliderEnabled ? sliderValue : currentValue}
+                      onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
+                      required
+                      className="field field-mono"
+                    />
+                    {sliderEnabled ? (
+                      <div className="mt-2.5">
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <span className="text-xs text-content-muted">Drag to adjust</span>
+                          <span className="chip font-mono text-[11px]">{sliderValue}</span>
+                        </div>
+                        <input
+                          id={`${field.name}-slider`}
+                          type="range"
+                          min={field.min}
+                          max={field.max}
+                          step={field.step ?? "any"}
+                          value={sliderValue}
+                          onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
+                          aria-label={`${field.label} value`}
+                          className="w-full accent-[var(--accent)]"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
 
-        <div className="md:col-span-2">
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {loading ? "Calculating..." : "Calculate"}
-          </button>
-        </div>
-      </form>
-
-      {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
-      {loading && !result ? (
-        <div className="mt-6 space-y-3">
-          <div className="h-6 w-40 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-20 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-16 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-        </div>
-      ) : null}
-
-      {result ? (
-        <div className="mt-6 space-y-4">
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Summary</h2>
-              <ExportPDFButton
-                title={title}
-                inputs={payload as Record<string, unknown>}
-                result={result}
-                currency={currency}
-              />
-            </div>
-            <p className="text-sm text-zinc-700 dark:text-zinc-300">{result.summary}</p>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold">Result</h3>
-            <div className="mt-2 space-y-2 rounded-md bg-zinc-100 p-3 text-sm dark:bg-zinc-950">
-              {Object.entries(result.result)
-                .filter(([key]) => !EXCLUDED_FROM_TABLE.has(key))
-                .map(([key, value]) => (
-                <div key={key} className="flex items-start justify-between gap-4">
-                  <span className="font-medium text-zinc-700 capitalize dark:text-zinc-300">{key.replace(/_/g, " ")}</span>
-                  <span className="text-right">{formatFieldValue(key, value, currency)}</span>
-                </div>
-                ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold">Insights</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
-              {result.insights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-
-          <ShareResult title={`${title} Result`} summary={result.summary} />
-
-          {emiChartData ? (
-            <ChartCard title="EMI Payment Breakdown">
-              <EmiBreakdownChart
-                principal={emiChartData.principal}
-                totalInterest={emiChartData.totalInterest}
-                currency={currency}
-              />
-            </ChartCard>
-          ) : null}
-
-          {endpoint === "/api/car-loan" && typeof result.result["monthly_emi"] === "number" && typeof result.result["total_interest_paid"] === "number" ? (
-            <ChartCard title="Car Loan Payment Breakdown">
-              <EmiBreakdownChart
-                principal={result.result["loan_amount"] as number}
-                totalInterest={result.result["total_interest_paid"] as number}
-                currency={currency}
-              />
-            </ChartCard>
-          ) : null}
-
-          {growthData && growthData.length > 0 ? (
-            <ChartCard title="Yearly Growth">
-              <GrowthLineChart data={growthData} currency={currency} />
-            </ChartCard>
-          ) : null}
-
-          {scheduleData && scheduleData.length > 0 ? (
-            <ChartCard title="Yearly Amortisation Schedule">
-              <YearlyBreakdownTable rows={scheduleData} currency={currency} />
-            </ChartCard>
-          ) : null}
-
-          <div id="ai-assistant" className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-lg font-semibold">Ask AI About This Result</h3>
-              <button
-                type="button"
-                onClick={onAskAssistant}
-                disabled={assistantLoading}
-                className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-              >
-                {assistantLoading ? "Asking AI..." : "Explain This Result"}
+              <button type="submit" disabled={loading} className="btn btn-primary mt-1 w-full">
+                {loading ? "Calculating…" : "Calculate"}
               </button>
-            </div>
-            {assistant ? (
-              <div className="mt-3 space-y-2 text-sm">
-                <p className="text-zinc-700 dark:text-zinc-300">{assistant.summary}</p>
-                <ul className="list-disc space-y-1 pl-5 text-zinc-700 dark:text-zinc-300">
-                  {assistant.insights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
-            <p className="text-sm font-semibold">Partner Suggestion</p>
-            <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-              Compare home loan offers, rates, and processing fees from lending partners before finalizing your decision.
-            </p>
+              <p className="text-xs leading-relaxed text-content-muted">
+                Your inputs stay in this session. Sign in to keep a history in the dashboard.
+              </p>
+            </form>
           </div>
         </div>
-      ) : null}
+
+        <div className="bg-surface-subtle/50 p-6 md:p-8" aria-live="polite" aria-busy={loading}>
+          {error ? (
+            <p role="alert" className="mb-4 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+
+          {!result && !loading ? (
+            <div className="flex min-h-[22rem] flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface/60 p-8 text-center">
+              <span className="font-serif text-4xl leading-none text-accent">ƒ</span>
+              <p className="mt-4 text-base font-medium text-content-primary">Your numbers land here</p>
+              <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-content-secondary">
+                Fill in the inputs and calculate to get a primary figure, a full breakdown, and a plain-language
+                explanation.
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <span className="chip">Summary</span>
+                <span className="chip">Breakdown</span>
+                <span className="chip">Insights</span>
+                <span className="chip">Charts</span>
+              </div>
+            </div>
+          ) : null}
+
+          {loading && !result ? (
+            <div className="space-y-4" role="status" aria-label="Calculating">
+              <div className="skeleton h-3 w-24" />
+              <div className="skeleton h-14 w-2/3" />
+              <div className="skeleton h-4 w-full" />
+              <div className="skeleton h-4 w-5/6" />
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="skeleton h-20" />
+                <div className="skeleton h-20" />
+                <div className="skeleton h-20" />
+                <div className="skeleton h-20" />
+              </div>
+            </div>
+          ) : null}
+
+          {result ? (
+            <div className="animate-rise space-y-8">
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="eyebrow">Primary result</p>
+                  <ExportPDFButton
+                    title={title}
+                    inputs={payload as Record<string, unknown>}
+                    result={result}
+                    currency={currency}
+                  />
+                </div>
+                {primaryKey ? (
+                  <>
+                    <p className="metric mt-3 break-words text-[clamp(2rem,4vw,2.75rem)] font-medium leading-tight text-content-primary">
+                      {formatFieldValue(primaryKey, primaryValue, currency, locale)}
+                    </p>
+                    <p className="mt-1 text-sm text-content-secondary">{humanize(primaryKey)}</p>
+                  </>
+                ) : null}
+                <p className="mt-4 border-l-2 border-accent pl-4 text-sm leading-relaxed text-content-secondary">
+                  {result.summary}
+                </p>
+              </div>
+
+              {secondaryEntries.length > 0 ? (
+                <div>
+                  <h2 className="text-sm font-semibold tracking-tight text-content-primary">Full breakdown</h2>
+                  <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
+                    {secondaryEntries.map(([key, value]) => (
+                      <div key={key} className="bg-surface px-4 py-3.5">
+                        <dt className="text-xs text-content-muted">{humanize(key)}</dt>
+                        <dd className="metric mt-1 break-words text-sm font-medium text-content-primary">
+                          {formatFieldValue(key, value, currency, locale)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : null}
+
+              {result.insights.length > 0 ? (
+                <div>
+                  <h2 className="text-sm font-semibold tracking-tight text-content-primary">What this means</h2>
+                  <ol className="mt-3 grid gap-3">
+                    {result.insights.map((item, i) => (
+                      <li key={item} className="flex gap-3 text-sm leading-relaxed text-content-secondary">
+                        <span className="metric mt-0.5 shrink-0 text-[11px] text-accent">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+
+              <div className="border-t border-line pt-5">
+                <ShareResult title={`${title} Result`} summary={result.summary} />
+              </div>
+
+              {hasCharts ? (
+                <div className="space-y-4">
+                  <h2 className="text-sm font-semibold tracking-tight text-content-primary">Breakdown</h2>
+
+                  {emiChartData ? (
+                    <ChartCard title="Payment breakdown">
+                      <EmiBreakdownChart
+                        principal={emiChartData.principal}
+                        totalInterest={emiChartData.totalInterest}
+                        currency={currency}
+                      />
+                    </ChartCard>
+                  ) : null}
+
+                  {endpoint === "/api/car-loan" &&
+                  typeof result.result["monthly_emi"] === "number" &&
+                  typeof result.result["total_interest_paid"] === "number" ? (
+                    <ChartCard title="Car loan payment breakdown">
+                      <EmiBreakdownChart
+                        principal={result.result["loan_amount"] as number}
+                        totalInterest={result.result["total_interest_paid"] as number}
+                        currency={currency}
+                      />
+                    </ChartCard>
+                  ) : null}
+
+                  {growthData && growthData.length > 0 ? (
+                    <ChartCard title="Year-by-year growth">
+                      <GrowthLineChart data={growthData} currency={currency} />
+                    </ChartCard>
+                  ) : null}
+
+                  {scheduleData && scheduleData.length > 0 ? (
+                    <ChartCard title="Amortisation schedule">
+                      <YearlyBreakdownTable rows={scheduleData} currency={currency} />
+                    </ChartCard>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div id="ai-assistant" className="rounded-xl border border-accent/20 bg-accent-soft/70 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="eyebrow text-accent-ink">Assistant</p>
+                    <h2 className="mt-1.5 text-base font-semibold text-content-primary">Ask AI about this result</h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onAskAssistant}
+                    disabled={assistantLoading}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    {assistantLoading ? "Asking…" : "Explain this result"}
+                  </button>
+                </div>
+                {assistant ? (
+                  <div className="mt-4 space-y-2 border-t border-accent/15 pt-4 text-sm">
+                    <p className="leading-relaxed text-content-secondary">{assistant.summary}</p>
+                    <ul className="grid gap-1.5">
+                      {assistant.insights.map((item) => (
+                        <li key={item} className="flex gap-2 leading-relaxed text-content-secondary">
+                          <span className="mt-1.5 size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm text-content-secondary">
+                    One free query turns this breakdown into a plain-language answer and suggested next steps.
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-line bg-surface p-4">
+                <p className="eyebrow">Partner suggestion</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-content-secondary">
+                  Compare loan offers, rates, and processing fees from lending partners before finalizing your decision.
+                </p>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

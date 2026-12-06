@@ -1,43 +1,73 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-type CurrencyCode = "USD" | "INR" | "EUR" | "GBP";
+import { DEFAULT_CURRENCY, currencyFromLocale, isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 
 type CurrencyContextValue = {
   currency: CurrencyCode;
+  locale: string;
   setCurrency: (value: CurrencyCode) => void;
 };
 
 const CurrencyContext = createContext<CurrencyContextValue | undefined>(undefined);
 
+const STORAGE_KEY = "fc_currency";
+const CURRENCY_COOKIE = "fc_currency";
+const LOCALE_COOKIE = "fc_locale";
+
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+  if (!match) return undefined;
+  return decodeURIComponent(match.slice(name.length + 1));
+}
+
+function resolveBrowserLocale(): string {
+  if (typeof navigator === "undefined") return "en-US";
+  return readCookie(LOCALE_COOKIE) || navigator.language || "en-US";
+}
+
+function persistCurrency(value: CurrencyCode) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, value);
+  } catch {
+    // Storage can be unavailable (private mode, blocked cookies); ignore.
+  }
+  document.cookie = `${CURRENCY_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`;
+}
+
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [currency, setCurrency] = useState<CurrencyCode>(() => {
-    if (typeof window === "undefined") return "USD";
-    const savedCurrency = window.localStorage.getItem("fc_currency");
-    if (savedCurrency === "USD" || savedCurrency === "INR" || savedCurrency === "EUR" || savedCurrency === "GBP") {
-      return savedCurrency;
-    }
-    const localeCookie = document.cookie
-      .split(";")
-      .map((part) => part.trim())
-      .find((part) => part.startsWith("fc_locale="));
-    const localeCookieValue = localeCookie ? localeCookie.slice("fc_locale=".length) : undefined;
-    const decodedLocale = decodeURIComponent(localeCookieValue || navigator.language || "en-US").trim();
-    const locale = /^[a-z]{2}(?:-[a-z]{2})?$/i.test(decodedLocale) ? decodedLocale.toLowerCase() : "en-us";
-    if (locale.includes("in")) return "INR";
-    if (locale.includes("gb")) return "GBP";
-    if (locale.includes("fr") || locale.includes("de") || locale.includes("es") || locale.includes("it") || locale.includes("pt") || locale.includes("eu")) {
-      return "EUR";
-    }
-    return "USD";
-  });
+  // Start deterministic so server and first client render agree; resolve in an effect.
+  const [currency, setCurrencyState] = useState<CurrencyCode>(DEFAULT_CURRENCY);
+  const [locale, setLocale] = useState<string>("en-US");
 
   useEffect(() => {
-    window.localStorage.setItem("fc_currency", currency);
-  }, [currency]);
+    const resolvedLocale = resolveBrowserLocale();
+    // Post-hydration sync from cookies/navigator; cannot run during render without a mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLocale(resolvedLocale);
 
-  const value = useMemo(() => ({ currency, setCurrency }), [currency]);
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY) ?? readCookie(CURRENCY_COOKIE) ?? null;
+    } catch {
+      stored = readCookie(CURRENCY_COOKIE) ?? null;
+    }
+
+    setCurrencyState(isCurrencyCode(stored) ? stored.toUpperCase() : currencyFromLocale(resolvedLocale));
+  }, []);
+
+  const setCurrency = useCallback((value: CurrencyCode) => {
+    setCurrencyState(value);
+    persistCurrency(value);
+  }, []);
+
+  const value = useMemo(() => ({ currency, locale, setCurrency }), [currency, locale, setCurrency]);
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 }
 

@@ -41,7 +41,7 @@ If you have a large corpus and market anxiety:
 - This gives you immediate market exposure while reducing timing risk
   `.trim(),
   relatedCalculators: [
-    { href: "/calculators/sip", label: "SIP Calculator" },
+    { href: "/in/calculators/sip", label: "SIP Calculator" },
     { href: "/decide", label: "Lump Sum vs SIP Analyser" },
   ],
   faqs: [

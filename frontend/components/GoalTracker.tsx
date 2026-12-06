@@ -1,71 +1,58 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { trackEvent } from "@/lib/analytics";
 import { createGoal, deleteGoal, getUserDashboard, updateGoal, type GoalPayload } from "@/lib/api";
+import { formatCurrency as formatMoney } from "@/lib/currency";
+import { useCurrency } from "@/lib/currency-context";
 import { auth } from "@/lib/firebase-client";
-import EmailPasswordAuth from "@/components/EmailPasswordAuth";
 
 type Goal = GoalPayload & { id: string };
 
 const GOAL_TEMPLATES = [
   {
     title: "Buy a home",
-    icon: "🏠",
     calculatorHref: "/decide",
-    calculatorLabel: "Ask AI Decision Assistant",
+    calculatorLabel: "Ask the Decision Lab",
     placeholder_amount: 5000000,
   },
   {
     title: "Build retirement corpus",
-    icon: "🎯",
     calculatorHref: "/decide",
-    calculatorLabel: "Ask AI Retirement Planner",
+    calculatorLabel: "Ask the Decision Lab",
     placeholder_amount: 10000000,
   },
   {
-    title: "Pay off loan",
-    icon: "💳",
+    title: "Pay off a loan",
     calculatorHref: "/calculators/emi",
-    calculatorLabel: "Try EMI Calculator",
+    calculatorLabel: "Try the EMI calculator",
     placeholder_amount: 500000,
   },
   {
     title: "Children's education",
-    icon: "🎓",
-    calculatorHref: "/calculators/sip",
-    calculatorLabel: "Try SIP Calculator",
+    calculatorHref: "/in/calculators/sip",
+    calculatorLabel: "Try the SIP calculator",
     placeholder_amount: 2000000,
   },
   {
     title: "Emergency fund",
-    icon: "🛡️",
-    calculatorHref: "/calculators/fd",
-    calculatorLabel: "Try FD Calculator",
+    calculatorHref: "/in/calculators/fd",
+    calculatorLabel: "Try the FD calculator",
     placeholder_amount: 300000,
   },
   {
     title: "Buy a car",
-    icon: "🚗",
     calculatorHref: "/calculators/car-loan",
-    calculatorLabel: "Try Car Loan Calculator",
+    calculatorLabel: "Try the car loan calculator",
     placeholder_amount: 800000,
   },
 ] as const;
 
-const DISPLAY_LOCALE = "en-IN";
-
-function formatCurrency(value: number): string {
-  return new Intl.NumberFormat(DISPLAY_LOCALE, {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+const DATE_LOCALE_FALLBACK = "en-GB";
 
 function daysUntil(dateString: string): number {
   const timestamp = new Date(dateString).getTime();
@@ -74,13 +61,14 @@ function daysUntil(dateString: string): number {
   return Math.max(0, remaining);
 }
 
-function formatTargetDate(dateString: string): string | null {
+function formatTargetDate(dateString: string, locale: string): string | null {
   const date = new Date(dateString);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(DISPLAY_LOCALE);
+  return date.toLocaleDateString(locale || DATE_LOCALE_FALLBACK, { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export default function GoalTracker() {
+  const { currency, locale } = useCurrency();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -184,53 +172,61 @@ export default function GoalTracker() {
     }
   };
 
-  if (!user) {
-    return (
-      <div className="space-y-4 rounded-2xl border border-zinc-700 p-8 text-center">
-        <div className="text-4xl">🔐</div>
-        <h3 className="text-lg font-semibold">Sign in to track your goals</h3>
-        <p className="text-sm text-zinc-400">
-          Save financial goals, track progress, and view your calculation history.
-        </p>
-        <EmailPasswordAuth />
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
-    <div className="space-y-4">
-      {loading ? <p className="text-sm text-zinc-500">Loading goals...</p> : null}
+    <section className="space-y-6" aria-labelledby="goals-heading">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+        <div>
+          <p className="eyebrow">Goals</p>
+          <h2 id="goals-heading" className="display-tight mt-2 text-2xl">
+            What you&apos;re working toward
+          </h2>
+        </div>
+        <span className="chip">
+          <span className="metric font-medium">{goals.length}</span> active
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="grid gap-4 md:grid-cols-2" role="status" aria-label="Loading goals">
+          <div className="skeleton h-36" />
+          <div className="skeleton h-36" />
+        </div>
+      ) : null}
+
+      {!loading && goals.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-subtle/60 p-6 text-sm text-content-secondary">
+          No goals yet. Start from a template below or add your own.
+        </div>
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         {goals.map((goal) => {
-          const percentage = Math.min(100, (goal.current_amount / goal.target_amount) * 100);
-          const progressColor = percentage >= 100 ? "bg-green-600" : percentage >= 50 ? "bg-indigo-600" : "bg-amber-500";
+          const percentage = Math.min(100, goal.target_amount > 0 ? (goal.current_amount / goal.target_amount) * 100 : 0);
+          const progressColor =
+            percentage >= 100 ? "bg-success" : percentage >= 50 ? "bg-accent" : "bg-highlight";
           const targetDateLabel =
-            typeof goal.target_date === "string" && goal.target_date.trim() ? formatTargetDate(goal.target_date) : null;
+                      typeof goal.target_date === "string" && goal.target_date.trim() ? formatTargetDate(goal.target_date, locale) : null;
 
           if (editingGoalId === goal.id) {
             return (
-              <div key={goal.id} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-                <p className="font-semibold">Update progress: {goal.title}</p>
-                <div className="mt-3 flex gap-2">
+              <div key={goal.id} className="card p-5">
+                <label htmlFor={`edit-${goal.id}`} className="text-sm font-semibold text-content-primary">
+                  Update progress · {goal.title}
+                </label>
+                <div className="mt-3 flex flex-wrap gap-2">
                   <input
+                    id={`edit-${goal.id}`}
                     type="number"
                     value={editingAmount}
                     onChange={(event) => setEditingAmount(Number(event.target.value))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className="field field-mono min-w-0 flex-1"
                   />
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateProgress(goal.id)}
-                    className="rounded-md bg-indigo-600 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-700"
-                  >
+                  <button type="button" onClick={() => handleUpdateProgress(goal.id)} className="btn btn-primary btn-sm">
                     Save
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingGoalId(null)}
-                    className="rounded-md border border-zinc-300 px-3 py-2 text-xs hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
-                  >
+                  <button type="button" onClick={() => setEditingGoalId(null)} className="btn btn-secondary btn-sm">
                     Cancel
                   </button>
                 </div>
@@ -239,46 +235,57 @@ export default function GoalTracker() {
           }
 
           return (
-            <div key={goal.id} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-              <div className="flex items-start justify-between">
+            <div key={goal.id} className="card p-5">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-semibold">{goal.title}</p>
-                  <p className="mt-0.5 text-sm text-zinc-500">
-                    {formatCurrency(goal.current_amount)} of {formatCurrency(goal.target_amount)}
+                  <p className="text-sm font-semibold text-content-primary">{goal.title}</p>
+                  <p className="metric mt-1 text-sm text-content-secondary">
+                        {formatMoney(goal.current_amount, currency, { locale, maximumFractionDigits: 0 })}
+                    <span className="text-content-muted"> of </span>
+                        {formatMoney(goal.target_amount, currency, { locale, maximumFractionDigits: 0 })}
                   </p>
-                  {targetDateLabel ? <p className="mt-0.5 text-xs text-zinc-400">Target: {targetDateLabel}</p> : null}
+                  {targetDateLabel ? (
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+                      Target {targetDateLabel}
+                    </p>
+                  ) : null}
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => startInlineUpdate(goal)} className="text-xs text-indigo-600 hover:underline" type="button">
+                <div className="flex shrink-0 gap-1">
+                  <button type="button" onClick={() => startInlineUpdate(goal)} className="btn btn-ghost btn-sm">
                     Update
                   </button>
-                  <button onClick={() => handleDelete(goal.id)} className="text-xs text-red-500 hover:underline" type="button">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(goal.id)}
+                    className="btn btn-ghost btn-sm text-danger hover:text-danger"
+                  >
                     Delete
                   </button>
                 </div>
               </div>
 
-              <div className="mt-3 h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-700">
-                <div style={{ width: `${percentage}%` }} className={`h-2 rounded-full transition-all ${progressColor}`} />
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-surface-inset" aria-hidden="true">
+                <div
+                  style={{ width: `${percentage}%` }}
+                  className={`h-full rounded-full transition-all duration-300 ${progressColor}`}
+                />
               </div>
-              <p className="mt-1 text-xs text-zinc-400">
-                {percentage.toFixed(0)}% complete
-                {typeof goal.target_date === "string" && goal.target_date.trim()
-                  ? ` · ${daysUntil(goal.target_date)} days left`
-                  : ""}
-              </p>
+              <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-content-muted">
+                <span>{percentage.toFixed(0)}% complete</span>
+                {typeof goal.target_date === "string" && goal.target_date.trim() ? (
+                  <span>{daysUntil(goal.target_date)} days left</span>
+                ) : null}
+              </div>
             </div>
           );
         })}
       </div>
 
-      {goals.length === 0 && !loading ? <p className="text-sm text-zinc-500">No goals yet. Add your first goal below.</p> : null}
-
-      <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-        <p className="text-sm font-semibold">Goal templates</p>
+      <div className="card p-5">
+        <h3 className="text-sm font-semibold tracking-tight">Start from a template</h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {GOAL_TEMPLATES.map((template) => (
-            <div key={template.title} className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700">
+            <div key={template.title} className="rounded-lg border border-line bg-surface-subtle/60 px-3.5 py-3">
               <button
                 type="button"
                 onClick={() =>
@@ -289,56 +296,79 @@ export default function GoalTracker() {
                     current_amount: prev.current_amount ?? 0,
                   }))
                 }
-                className="w-full text-left text-sm hover:text-indigo-700 dark:hover:text-indigo-300"
+                className="w-full text-left text-sm font-medium text-content-primary transition-colors hover:text-accent-ink"
               >
-                <span>{template.icon}</span>
-                <span className="ml-2 font-medium">{template.title}</span>
+                {template.title}
               </button>
-              <Link href={template.calculatorHref} className="mt-1 block text-xs text-indigo-600 hover:underline">
-                Suggested: {template.calculatorLabel}
+              <Link href={template.calculatorHref} className="mt-1 block text-xs text-content-muted hover:text-accent-ink">
+                {template.calculatorLabel} →
               </Link>
             </div>
           ))}
         </div>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          <input
-            type="text"
-            placeholder="Goal title"
-            value={newGoal.title ?? ""}
-            onChange={(event) => setNewGoal((prev) => ({ ...prev, title: event.target.value }))}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-          />
-          <input
-            type="number"
-            placeholder="Target amount"
-            value={newGoal.target_amount ?? ""}
-            onChange={(event) => setNewGoal((prev) => ({ ...prev, target_amount: Number(event.target.value) }))}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-          />
-          <input
-            type="number"
-            placeholder="Current amount"
-            value={newGoal.current_amount ?? ""}
-            onChange={(event) => setNewGoal((prev) => ({ ...prev, current_amount: Number(event.target.value) }))}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-          />
-          <input
-            type="date"
-            value={newGoal.target_date ?? ""}
-            onChange={(event) => setNewGoal((prev) => ({ ...prev, target_date: event.target.value }))}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-          />
+        <div className="mt-6 grid gap-4 border-t border-line pt-5 md:grid-cols-2">
+          <div className="text-sm">
+            <label htmlFor="goal-title" className="mb-1.5 block font-medium text-content-primary">
+              Goal title
+            </label>
+            <input
+              id="goal-title"
+              type="text"
+              placeholder="e.g. Emergency fund"
+              value={newGoal.title ?? ""}
+              onChange={(event) => setNewGoal((prev) => ({ ...prev, title: event.target.value }))}
+              className="field"
+            />
+          </div>
+          <div className="text-sm">
+            <label htmlFor="goal-target" className="mb-1.5 block font-medium text-content-primary">
+              Target amount
+            </label>
+            <input
+              id="goal-target"
+              type="number"
+              placeholder="500000"
+              value={newGoal.target_amount ?? ""}
+              onChange={(event) => setNewGoal((prev) => ({ ...prev, target_amount: Number(event.target.value) }))}
+              className="field field-mono"
+            />
+          </div>
+          <div className="text-sm">
+            <label htmlFor="goal-current" className="mb-1.5 block font-medium text-content-primary">
+              Current amount
+            </label>
+            <input
+              id="goal-current"
+              type="number"
+              placeholder="0"
+              value={newGoal.current_amount ?? ""}
+              onChange={(event) => setNewGoal((prev) => ({ ...prev, current_amount: Number(event.target.value) }))}
+              className="field field-mono"
+            />
+          </div>
+          <div className="text-sm">
+            <label htmlFor="goal-date" className="mb-1.5 block font-medium text-content-primary">
+              Target date <span className="font-normal text-content-muted">(optional)</span>
+            </label>
+            <input
+              id="goal-date"
+              type="date"
+              value={newGoal.target_date ?? ""}
+              onChange={(event) => setNewGoal((prev) => ({ ...prev, target_date: event.target.value }))}
+              className="field"
+            />
+          </div>
           <button
             type="button"
             onClick={handleCreateGoal}
             disabled={adding}
-            className="md:col-span-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="btn btn-primary md:col-span-2"
           >
-            {adding ? "Saving..." : "Add Goal"}
+            {adding ? "Saving…" : "Add goal"}
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

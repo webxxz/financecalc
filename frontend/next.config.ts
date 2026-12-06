@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -16,6 +19,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    const indiaCalculators = ["ppf", "fd", "rd", "sip", "tax"];
+    return indiaCalculators.map((slug) => ({
+      source: `/calculators/${slug}`,
+      destination: `/in/calculators/${slug}`,
+      permanent: true,
+    }));
+  },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);
