@@ -70,7 +70,7 @@ function formatTargetDate(dateString: string, locale: string): string | null {
 export default function GoalTracker() {
   const { currency, locale } = useCurrency();
   const [goals, setGoals] = useState<Goal[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(auth));
   const [adding, setAdding] = useState(false);
   const [user, setUser] = useState<User | null>(auth?.currentUser ?? null);
   const [newGoal, setNewGoal] = useState<Partial<GoalPayload>>({
@@ -97,10 +97,7 @@ export default function GoalTracker() {
   };
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+    if (!auth) return;
 
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);

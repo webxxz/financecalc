@@ -22,6 +22,11 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "menu": "Menu",
+    "search": "Search",
+    "searchCalculators": "Search calculators",
+    "searchPlaceholder": "Search calculators…",
+    "searchEmpty": "No calculators match your search.",
+    "searchHint": "↑↓ navigate · ↵ open · esc close",
     "usage": {
       "proActive": "Pro active",
       "ofFive": "of 5 AI queries"

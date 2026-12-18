@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 
 import { runScenario, type ScenarioResponse } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
@@ -146,14 +146,8 @@ export default function ScenarioCard({ scenario }: Props) {
   const [error, setError] = useState("");
   const { currency } = useCurrency();
   const config = SCENARIO_CONFIGS[scenario];
-  const [values, setValues] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (!config) return;
-    setValues(config.defaults);
-    setResult(null);
-    setError("");
-  }, [scenario, config]);
+  // The parent remounts this card per scenario (`key={scenario}`), so defaults only need initializing once.
+  const [values, setValues] = useState<Record<string, string>>(() => config?.defaults ?? {});
 
   const scenarioInputs = useMemo(() => {
     if (!config) return {};

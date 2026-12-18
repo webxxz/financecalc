@@ -22,6 +22,11 @@
     "openMenu": "मेन्यू खोलें",
     "closeMenu": "मेन्यू बंद करें",
     "menu": "मेन्यू",
+    "search": "खोजें",
+    "searchCalculators": "कैलकुलेटर खोजें",
+    "searchPlaceholder": "कैलकुलेटर खोजें…",
+    "searchEmpty": "आपकी खोज से मेल खाता कोई कैलकुलेटर नहीं मिला।",
+    "searchHint": "↑↓ नेविगेट · ↵ खोलें · esc बंद करें",
     "usage": {
       "proActive": "प्रो सक्रिय",
       "ofFive": "में से 5 AI प्रश्न"

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import CalculatorSearch from "@/components/CalculatorSearch";
 import CurrencySelect from "@/components/CurrencySelect";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import NavUsageIndicator from "@/components/NavUsageIndicator";
@@ -49,7 +50,7 @@ export default function SiteHeader() {
           </span>
           <span className="font-serif text-[19px] leading-none tracking-tight text-content-primary">
             FinanceCalc
-            <span className="ml-0.5 align-super font-mono text-[9px] tracking-normal text-content-muted">.app</span>
+            <span className="ml-0.5 align-super font-mono text-[9px] tracking-normal text-content-muted">.tech</span>
           </span>
         </Link>
 
@@ -74,6 +75,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <CalculatorSearch />
           <span className="hidden md:inline-flex">
             <CurrencySelect
               label={false}
@@ -122,6 +124,7 @@ export default function SiteHeader() {
       {open ? (
         <div id="mobile-nav" className="border-t border-line bg-page lg:hidden">
           <nav className="container-fc grid gap-1 py-4" aria-label={t("mobile")}>
+            <CalculatorSearch variant="menu" enableShortcut={false} onOpen={() => setOpen(false)} />
             {NAV_LINKS.map((link) => {
               const active = isActive(link.match);
               return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { type User, onAuthStateChanged } from "firebase/auth";
 import { toast } from "sonner";
 
@@ -48,33 +48,40 @@ export default function DashboardClient() {
     return () => unsubscribe();
   }, []);
 
-  const loadDashboard = useCallback(async () => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-    try {
-      setLoading(true);
-      const token = await user.getIdToken();
-      const data = await getUserDashboard(token);
-      const result = data.result as {
-        calculations?: DashboardCalc[];
-        history?: DashboardHistory[];
-      };
-      setCalculations(result.calculations || []);
-      setHistory(result.history || []);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Unable to load dashboard";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
   useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
+    let cancelled = false;
+    const run = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      try {
+        setLoading(true);
+        const token = await user.getIdToken();
+        const data = await getUserDashboard(token);
+        if (cancelled) return;
+        const result = data.result as {
+          calculations?: DashboardCalc[];
+          history?: DashboardHistory[];
+        };
+        setCalculations(result.calculations || []);
+        setHistory(result.history || []);
+      } catch (err) {
+        if (cancelled) return;
+        const message = err instanceof Error ? err.message : "Unable to load dashboard";
+        setError(message);
+        toast.error(message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   if (!user) return null;
 

@@ -22,6 +22,11 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "menu": "Menú",
+    "search": "Buscar",
+    "searchCalculators": "Buscar calculadoras",
+    "searchPlaceholder": "Buscar calculadoras…",
+    "searchEmpty": "Ninguna calculadora coincide con tu búsqueda.",
+    "searchHint": "↑↓ navegar · ↵ abrir · esc cerrar",
     "usage": {
       "proActive": "Pro activo",
       "ofFive": "de 5 consultas de IA"
