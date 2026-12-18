@@ -23,7 +23,7 @@ export default function RentalYieldPage() {
     name: "FinanceCalc Rental Yield Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/rental-yield",
+    url: "https://www.financecalc.tech/calculators/rental-yield",
     description: "Calculate gross and net rental yield from rent, price, vacancy, and expenses.",
   };
 

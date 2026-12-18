@@ -23,7 +23,7 @@ export default function LifeCoverPage() {
     name: "FinanceCalc Life Cover Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/life-cover",
+    url: "https://www.financecalc.tech/calculators/life-cover",
     description: "Estimate life insurance coverage needs from income, debt, and resources.",
   };
 

@@ -28,7 +28,7 @@ export default function EMIPage() {
     name: "FinanceCalc EMI Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/emi",
+    url: "https://www.financecalc.tech/calculators/emi",
     description:
       "EMI calculator for monthly installment, total payment, and interest analysis with structured insights.",
   };

@@ -33,7 +33,7 @@ export default function CreditCardPayoffPage() {
     name: "FinanceCalc Credit Card Payoff Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/credit-card-payoff",
+    url: "https://www.financecalc.tech/calculators/credit-card-payoff",
     description: "Credit card payoff calculator with payoff timeline, interest outflow, and accelerated repayment guidance.",
   };
 

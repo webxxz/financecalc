@@ -23,7 +23,7 @@ export default function OvertimePayPage() {
     name: "FinanceCalc Overtime Pay Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/overtime-pay",
+    url: "https://www.financecalc.tech/calculators/overtime-pay",
     description: "Calculate regular and overtime pay by week and by year.",
   };
 

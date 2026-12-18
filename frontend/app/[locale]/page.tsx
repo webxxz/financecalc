@@ -3,8 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import HeroSnapshot from "@/components/HeroSnapshot";
 import PriceLabel from "@/components/PriceLabel";
+import RecentCalculators from "@/components/RecentCalculators";
 import { Link } from "@/i18n/navigation";
-import { CALCULATOR_COUNT, CALCULATOR_GROUPS, calculatorHref } from "@/lib/calculators";
+import { ALL_CALCULATORS, CALCULATOR_COUNT, CALCULATOR_GROUPS, calculatorHref } from "@/lib/calculators";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -13,6 +14,11 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 const EXAMPLE_KEYS = ["home", "creditCard", "retire", "refinance"] as const;
+
+const POPULAR_SLUGS = ["emi", "sip", "compound-interest", "credit-card-payoff", "retirement-corpus", "mortgage"] as const;
+const POPULAR_ITEMS = POPULAR_SLUGS.map((slug) => ALL_CALCULATORS.find((item) => item.slug === slug)).filter(
+  (item): item is (typeof ALL_CALCULATORS)[number] => Boolean(item)
+);
 
 const LEARN_LINKS = [
   { href: "/learn/what-is-emi", key: "whatIsEmi" },
@@ -68,6 +74,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t("ctaSecondary")}
             </Link>
           </div>
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            <span className="eyebrow mr-1">{t("popularLabel")}</span>
+            {POPULAR_ITEMS.map((item) => (
+              <Link
+                key={item.slug}
+                href={calculatorHref(item.slug)}
+                className="chip min-h-9 px-3 text-[13px] transition-colors hover:border-line-strong hover:bg-surface hover:text-content-primary"
+              >
+                {item.title}
+              </Link>
+            ))}
+          </div>
           <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-5">
             <div className="flex flex-col">
               <dt className="eyebrow leading-snug">{t("calcCountLabel")}</dt>
@@ -86,6 +104,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
         <HeroSnapshot />
       </section>
+
+      <RecentCalculators />
 
       <section aria-labelledby="index-heading">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">

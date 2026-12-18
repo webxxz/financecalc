@@ -24,7 +24,7 @@ export default function APRPage() {
     name: "FinanceCalc APR Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/apr",
+    url: "https://www.financecalc.tech/calculators/apr",
     description: "Calculate the true annual percentage rate of a loan including upfront fees.",
   };
 

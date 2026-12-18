@@ -33,7 +33,7 @@ export default function InvestmentGrowthPage() {
     name: "FinanceCalc Investment Growth Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/investment-growth",
+    url: "https://www.financecalc.tech/calculators/investment-growth",
     description: "Investment growth calculator for future value, contribution tracking, and projected gains.",
   };
 

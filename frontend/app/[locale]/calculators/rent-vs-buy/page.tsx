@@ -23,7 +23,7 @@ export default function RentVsBuyPage() {
     name: "FinanceCalc Rent vs Buy Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/rent-vs-buy",
+    url: "https://www.financecalc.tech/calculators/rent-vs-buy",
     description: "Compare the net cost of renting and buying a home over time.",
   };
 

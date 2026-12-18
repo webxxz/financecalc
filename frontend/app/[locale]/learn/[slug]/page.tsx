@@ -176,12 +176,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: article.title,
     description: article.description,
     alternates: {
-      canonical: `https://financecalc.app/learn/${article.slug}`,
+      canonical: `https://www.financecalc.tech/learn/${article.slug}`,
     },
     openGraph: {
       title: article.title,
       description: article.description,
-      url: `https://financecalc.app/learn/${article.slug}`,
+      url: `https://www.financecalc.tech/learn/${article.slug}`,
       type: "article",
       publishedTime: article.publishedAt,
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: article.title }],
@@ -218,7 +218,7 @@ export default async function LearnArticlePage({ params }: PageProps) {
       "@type": "Organization",
       name: "FinanceCalc",
     },
-    mainEntityOfPage: `https://financecalc.app/learn/${article.slug}`,
+    mainEntityOfPage: `https://www.financecalc.tech/learn/${article.slug}`,
   };
 
   return (

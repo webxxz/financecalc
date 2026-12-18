@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "All financial calculators",
   description: `Browse all ${CALCULATOR_COUNT} FinanceCalc calculators for loans, investing, tax, retirement, and currency — each with a transparent breakdown of the math.`,
   alternates: {
-    canonical: "https://financecalc.app/calculators",
+    canonical: "https://www.financecalc.tech/calculators",
   },
 };
 

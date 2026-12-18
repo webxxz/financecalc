@@ -23,7 +23,7 @@ export default function CreditUtilizationPage() {
     name: "FinanceCalc Credit Utilization Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/credit-utilization",
+    url: "https://www.financecalc.tech/calculators/credit-utilization",
     description: "Calculate credit utilization and the payoff needed to reach a target ratio.",
   };
 

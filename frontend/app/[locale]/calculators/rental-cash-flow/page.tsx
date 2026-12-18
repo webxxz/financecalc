@@ -23,7 +23,7 @@ export default function RentalCashFlowPage() {
     name: "FinanceCalc Rental Cash Flow Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/rental-cash-flow",
+    url: "https://www.financecalc.tech/calculators/rental-cash-flow",
     description: "Calculate net monthly and annual rental cash flow.",
   };
 

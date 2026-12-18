@@ -23,7 +23,7 @@ export default function DebtConsolidationPage() {
     name: "FinanceCalc Debt Consolidation Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/debt-consolidation",
+    url: "https://www.financecalc.tech/calculators/debt-consolidation",
     description: "Compare a consolidation loan payment and interest with current debt.",
   };
 

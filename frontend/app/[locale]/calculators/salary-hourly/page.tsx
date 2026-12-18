@@ -23,7 +23,7 @@ export default function SalaryHourlyPage() {
     name: "FinanceCalc Salary to Hourly Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/salary-hourly",
+    url: "https://www.financecalc.tech/calculators/salary-hourly",
     description: "Convert annual salary into hourly, daily, weekly, and monthly pay.",
   };
 

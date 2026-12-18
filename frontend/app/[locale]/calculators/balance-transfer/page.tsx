@@ -23,7 +23,7 @@ export default function BalanceTransferPage() {
     name: "FinanceCalc Balance Transfer Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/balance-transfer",
+    url: "https://www.financecalc.tech/calculators/balance-transfer",
     description: "Compare interest with and without a promotional balance transfer.",
   };
 

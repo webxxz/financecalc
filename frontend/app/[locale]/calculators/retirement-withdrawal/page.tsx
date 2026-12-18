@@ -33,7 +33,7 @@ export default function RetirementWithdrawalPage() {
     name: "FinanceCalc Retirement Withdrawal Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/retirement-withdrawal",
+    url: "https://www.financecalc.tech/calculators/retirement-withdrawal",
     description: "Retirement withdrawal planner using 4% rule assumptions and funding gap analysis.",
   };
 

@@ -30,7 +30,7 @@ export default async function SiteFooter() {
             </span>
             <span className="font-serif text-[19px] leading-none tracking-tight text-content-primary">
               FinanceCalc
-              <span className="ml-0.5 align-super font-mono text-[9px] tracking-normal text-content-muted">.app</span>
+              <span className="ml-0.5 align-super font-mono text-[9px] tracking-normal text-content-muted">.tech</span>
             </span>
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-content-secondary">{t("tagline")}</p>

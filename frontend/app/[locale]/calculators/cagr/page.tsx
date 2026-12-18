@@ -23,7 +23,7 @@ export default function CAGRPage() {
     name: "FinanceCalc CAGR Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/cagr",
+    url: "https://www.financecalc.tech/calculators/cagr",
     description: "Calculate compound annual growth rate from initial value, final value, and years.",
   };
 

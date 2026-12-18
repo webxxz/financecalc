@@ -23,7 +23,7 @@ export default function CashRunwayPage() {
     name: "FinanceCalc Cash Runway Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/cash-runway",
+    url: "https://www.financecalc.tech/calculators/cash-runway",
     description: "Calculate net monthly burn and cash runway in months.",
   };
 

@@ -23,7 +23,7 @@ export default function SavingsGoalPage() {
     name: "FinanceCalc Savings Goal Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/savings-goal",
+    url: "https://www.financecalc.tech/calculators/savings-goal",
     description: "Calculate the monthly saving needed to reach a goal by a target date.",
   };
 

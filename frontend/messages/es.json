@@ -4,9 +4,7 @@
     "currency": "Moneda",
     "displayCurrency": "Moneda de visualización",
     "language": "Idioma",
-    "switchLanguage": "Cambiar idioma",
-    "popularCountries": "Países populares",
-    "allCurrencies": "Todas las monedas"
+    "switchLanguage": "Cambiar idioma"
   },
   "Nav": {
     "home": "Inicio de FinanceCalc",
@@ -43,7 +41,7 @@
     "pro": "FinanceCalc Pro",
     "dashboard": "Panel",
     "contact": "Contacto",
-    "copyright": "© {year} FinanceCalc.app — todos los cálculos son estimaciones, no asesoramiento financiero.",
+    "copyright": "© {year} FinanceCalc — todos los cálculos son estimaciones, no asesoramiento financiero.",
     "builtOn": "Basado en fórmulas validadas",
     "links": {
       "whatIsEmi": "¿Qué es la EMI?",
@@ -108,7 +106,11 @@
     "proHeading": "Decisiones ilimitadas, sin límite diario.",
     "proBody": "Consultas de IA ilimitadas, todos los flujos de escenarios y exportaciones en PDF de las cifras que necesitas compartir.",
     "proPerMonth": "/mes",
-    "proCta": "Unirse a la lista de espera"
+    "proCta": "Unirse a la lista de espera",
+    "popularLabel": "Calculadoras populares",
+    "recentEyebrow": "Tu historial",
+    "recentHeading": "Contin?a donde lo dejaste",
+    "recentClear": "Borrar"
   },
   "HealthCheck": {
     "eyebrow": "Comprobación de 60 segundos",

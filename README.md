@@ -1,4 +1,4 @@
-# FinanceCalc.app
+# FinanceCalc
 
 AI-assisted financial planning platform: **Next.js 16 (React 19)** frontend + **FastAPI** backend, with Firebase Auth/Firestore for accounts, saved calculations, and goals.
 
@@ -71,7 +71,7 @@ See `backend/.env.example` for the full list. Most important for production:
 
 | Variable | Purpose |
 |---|---|
-| `ALLOWED_ORIGINS` | Comma-separated frontend origins allowed by CORS (e.g. `https://financecalc.app,https://www.financecalc.app`) |
+| `ALLOWED_ORIGINS` | Comma-separated frontend origins allowed by CORS (e.g. `https://www.financecalc.tech`) |
 | `ALLOWED_HOSTS` | Comma-separated hosts accepted by the API (e.g. `financecalc-api.onrender.com`) |
 | `OPENAI_API_KEY` / `CLAUDE_API_KEY` | AI assistant + decision features |
 | `EXCHANGE_RATE_API_KEY` | Currency/exchange endpoints |

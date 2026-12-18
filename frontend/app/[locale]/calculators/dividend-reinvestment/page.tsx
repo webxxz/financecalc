@@ -23,7 +23,7 @@ export default function DividendReinvestmentPage() {
     name: "FinanceCalc Dividend Reinvestment Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/dividend-reinvestment",
+    url: "https://www.financecalc.tech/calculators/dividend-reinvestment",
     description: "Project dividend reinvestment growth with dividend and price growth assumptions.",
   };
 

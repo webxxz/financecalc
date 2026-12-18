@@ -24,7 +24,7 @@ export default function MortgageAffordabilityPage() {
     name: "FinanceCalc Mortgage Affordability Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/mortgage-affordability",
+    url: "https://www.financecalc.tech/calculators/mortgage-affordability",
     description:
       "Estimate affordable home price from income, debts, down payment, rate, term, and a debt-to-income limit.",
   };

@@ -4,9 +4,7 @@
     "currency": "मुद्रा",
     "displayCurrency": "प्रदर्शित मुद्रा",
     "language": "भाषा",
-    "switchLanguage": "भाषा बदलें",
-    "popularCountries": "लोकप्रिय देश",
-    "allCurrencies": "सभी मुद्राएँ"
+    "switchLanguage": "भाषा बदलें"
   },
   "Nav": {
     "home": "FinanceCalc होम",
@@ -43,7 +41,7 @@
     "pro": "FinanceCalc प्रो",
     "dashboard": "डैशबोर्ड",
     "contact": "संपर्क",
-    "copyright": "© {year} FinanceCalc.app — सभी गणनाएँ अनुमान हैं, वित्तीय सलाह नहीं।",
+    "copyright": "© {year} FinanceCalc — सभी गणनाएँ अनुमान हैं, वित्तीय सलाह नहीं।",
     "builtOn": "सत्यापित सूत्रों पर आधारित",
     "links": {
       "whatIsEmi": "EMI क्या है?",
@@ -108,7 +106,11 @@
     "proHeading": "असीमित फैसले, कोई दैनिक सीमा नहीं।",
     "proBody": "असीमित AI प्रश्न, हर परिदृश्य वर्कफ़्लो, और साझा करने योग्य संख्याओं के लिए PDF निर्यात।",
     "proPerMonth": "/माह",
-    "proCta": "वेटलिस्ट में जुड़ें"
+    "proCta": "वेटलिस्ट में जुड़ें",
+    "popularLabel": "लोकप्रिय कैलकुलेटर",
+    "recentEyebrow": "आपका इतिहास",
+    "recentHeading": "जहाँ छोड़ा था, वहीं से शुरू करें",
+    "recentClear": "साफ़ करें"
   },
   "HealthCheck": {
     "eyebrow": "60 सेकंड की जाँच",

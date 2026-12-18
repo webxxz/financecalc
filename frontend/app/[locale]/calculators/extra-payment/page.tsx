@@ -24,7 +24,7 @@ export default function ExtraPaymentPage() {
     name: "FinanceCalc Extra Payment Payoff Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/extra-payment",
+    url: "https://www.financecalc.tech/calculators/extra-payment",
     description:
       "Calculate months saved and interest avoided by adding an extra monthly payment to a loan.",
   };

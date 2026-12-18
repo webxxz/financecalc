@@ -23,7 +23,7 @@ export default function FreelanceRatePage() {
     name: "FinanceCalc Freelance Rate Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/freelance-rate",
+    url: "https://www.financecalc.tech/calculators/freelance-rate",
     description: "Calculate the freelance hourly and daily rate that meets income and expense targets.",
   };
 

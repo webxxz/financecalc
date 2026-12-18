@@ -1,6 +1,6 @@
 # FinanceCalc Backend (FastAPI)
 
-Production-oriented backend scaffold for FinanceCalc.app.
+Production-oriented backend scaffold for FinanceCalc.
 
 ## Features
 

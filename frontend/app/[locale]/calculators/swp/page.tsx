@@ -23,7 +23,7 @@ export default function SWPPage() {
     name: "FinanceCalc SWP Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/swp",
+    url: "https://www.financecalc.tech/calculators/swp",
     description: "Project how long a corpus lasts under systematic monthly withdrawals.",
   };
 

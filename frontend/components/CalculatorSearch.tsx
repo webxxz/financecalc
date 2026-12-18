@@ -6,6 +6,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import { useRouter } from "@/i18n/navigation";
 import { CALCULATOR_GROUPS, calculatorHref } from "@/lib/calculators";
+import { useRecentCalculatorSlugs } from "@/lib/recent-calculators";
 
 type SearchItem = {
   slug: string;
@@ -42,6 +43,7 @@ export default function CalculatorSearch({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recentSlugs = useRecentCalculatorSlugs();
 
   useEffect(() => {
     if (!enableShortcut) return;
@@ -72,13 +74,21 @@ export default function CalculatorSearch({
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return SEARCH_ITEMS.slice(0, 10);
+    if (!normalized) {
+      if (recentSlugs.length === 0) return SEARCH_ITEMS.slice(0, 10);
+      const recent = recentSlugs.flatMap((slug) => {
+        const item = SEARCH_ITEMS.find((entry) => entry.slug === slug);
+        return item ? [item] : [];
+      });
+      const recentSet = new Set(recent.map((item) => item.slug));
+      return [...recent, ...SEARCH_ITEMS.filter((item) => !recentSet.has(item.slug))].slice(0, 10);
+    }
     const terms = normalized.split(/\s+/);
     return SEARCH_ITEMS.filter((item) => {
       const haystack = `${item.title} ${item.description} ${item.group} ${item.slug}`.toLowerCase();
       return terms.every((term) => haystack.includes(term));
     }).slice(0, MAX_RESULTS);
-  }, [query]);
+  }, [query, recentSlugs]);
 
   const safeActiveIndex = results.length === 0 ? 0 : Math.min(activeIndex, results.length - 1);
 

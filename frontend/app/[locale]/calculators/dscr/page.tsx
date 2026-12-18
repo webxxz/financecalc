@@ -23,7 +23,7 @@ export default function DscrPage() {
     name: "FinanceCalc DSCR Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/dscr",
+    url: "https://www.financecalc.tech/calculators/dscr",
     description: "Calculate debt service coverage ratio from operating income and debt payments.",
   };
 

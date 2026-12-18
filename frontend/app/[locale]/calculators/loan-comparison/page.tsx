@@ -24,7 +24,7 @@ export default function LoanComparisonPage() {
     name: "FinanceCalc Loan Comparison Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/loan-comparison",
+    url: "https://www.financecalc.tech/calculators/loan-comparison",
     description:
       "Compare two loans by monthly payment, total interest, and lifetime cost with a transparent amortizing formula.",
   };

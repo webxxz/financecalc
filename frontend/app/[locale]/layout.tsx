@@ -31,26 +31,26 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://financecalc.app"),
+  metadataBase: new URL("https://www.financecalc.tech"),
   title: {
-    default: "FinanceCalc.app — financial calculators that show their work",
-    template: "%s | FinanceCalc.app",
+    default: "FinanceCalc — financial calculators that show their work",
+    template: "%s | FinanceCalc",
   },
   description:
-    "Twenty-one financial calculators for loans, investing, tax, and retirement — with a transparent formula engine and AI guidance you can question.",
-  applicationName: "FinanceCalc.app",
+    "45 free financial calculators for loans, investing, tax, retirement, and currency — transparent math, currency-aware results, and AI guidance.",
+  applicationName: "FinanceCalc",
   category: "finance",
   openGraph: {
-    title: "FinanceCalc.app — financial calculators that show their work",
+    title: "FinanceCalc — financial calculators that show their work",
     description:
       "Loans, investing, tax, and retirement in one clean workspace. Transparent math, currency-aware results, and AI guidance.",
-    url: "https://financecalc.app",
-    siteName: "FinanceCalc.app",
+    url: "https://www.financecalc.tech",
+    siteName: "FinanceCalc",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FinanceCalc.app",
+    title: "FinanceCalc",
     description: "Financial calculators that show their work.",
   },
   robots: {

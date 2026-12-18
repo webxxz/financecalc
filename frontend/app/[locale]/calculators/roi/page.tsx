@@ -23,7 +23,7 @@ export default function ROIPage() {
     name: "FinanceCalc ROI Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/roi",
+    url: "https://www.financecalc.tech/calculators/roi",
     description: "Calculate net profit and ROI percentage from initial investment, final value, and income.",
   };
 

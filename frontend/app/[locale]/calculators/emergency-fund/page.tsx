@@ -23,7 +23,7 @@ export default function EmergencyFundPage() {
     name: "FinanceCalc Emergency Fund Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/emergency-fund",
+    url: "https://www.financecalc.tech/calculators/emergency-fund",
     description: "Calculate an emergency fund target and how many months your savings cover.",
   };
 

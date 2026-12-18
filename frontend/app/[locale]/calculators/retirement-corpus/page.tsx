@@ -23,7 +23,7 @@ export default function RetirementCorpusPage() {
     name: "FinanceCalc Retirement Corpus Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/retirement-corpus",
+    url: "https://www.financecalc.tech/calculators/retirement-corpus",
     description: "Estimate the inflation-adjusted retirement corpus and funding gap.",
   };
 

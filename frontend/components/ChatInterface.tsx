@@ -87,7 +87,7 @@ export default function ChatInterface() {
               key={prompt}
               type="button"
               onClick={() => setMessage(prompt)}
-              className="chip transition-colors hover:border-line-strong hover:text-content-primary"
+              className="chip max-w-full whitespace-normal text-left leading-snug transition-colors hover:border-line-strong hover:text-content-primary"
             >
               {prompt}
             </button>

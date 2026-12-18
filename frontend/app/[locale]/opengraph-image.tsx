@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "FinanceCalc.app — financial calculators that show their work";
+export const alt = "FinanceCalc — financial calculators that show their work";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -35,7 +35,7 @@ export default function OpengraphImage() {
           >
             F
           </div>
-          <div style={{ display: "flex", fontSize: 30, letterSpacing: -0.5 }}>FinanceCalc.app</div>
+          <div style={{ display: "flex", fontSize: 30, letterSpacing: -0.5 }}>FinanceCalc</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>

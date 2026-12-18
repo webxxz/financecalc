@@ -5,7 +5,7 @@ import ContactForm from "@/components/ContactForm";
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
   title: "Contact",
-  description: "Send support and partnership requests to FinanceCalc.app.",
+  description: "Send support and partnership requests to FinanceCalc.",
 };
 
 const NOTES = [

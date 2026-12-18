@@ -23,7 +23,7 @@ export default function BreakEvenPage() {
     name: "FinanceCalc Break-Even Calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "All",
-    url: "https://financecalc.app/calculators/break-even",
+    url: "https://www.financecalc.tech/calculators/break-even",
     description: "Calculate break-even units, revenue, and contribution margin.",
   };
 
