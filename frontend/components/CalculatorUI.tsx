@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { askAssistant, postCalculator, saveCalculation, type CalculatorResponse } from "@/lib/api";
@@ -301,6 +301,63 @@ const SUFFIX_FIELDS: Record<string, string> = {
   runway_months: " months",
 };
 const EXCLUDED_FROM_TABLE = new Set(["yearly_schedule", "yearly_growth", "yearly_comparison"]);
+const SESSION_STORAGE_PREFIX = "fc_calc_";
+const LIVE_UPDATE_DELAY_MS = 450;
+const MAX_PARAM_LENGTH = 64;
+
+function toPayload(values: Record<string, string>): Record<string, number | string> {
+  const converted: Record<string, number | string> = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (value.trim() === "") continue;
+    const numeric = Number(value);
+    converted[key] = Number.isFinite(numeric) ? numeric : value;
+  }
+  return converted;
+}
+
+function buildUrlWithValues(fields: FieldConfig[], values: Record<string, string>): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const url = new URL(window.location.href);
+  for (const field of fields) {
+    const raw = values[field.name]?.trim();
+    if (raw) url.searchParams.set(field.name, raw);
+    else url.searchParams.delete(field.name);
+  }
+  return url.toString();
+}
+
+function readSavedCalculation(
+  endpoint: string,
+  fields: FieldConfig[]
+): { values: Record<string, string>; result: CalculatorResponse } | null {
+  try {
+    const raw = window.sessionStorage.getItem(`${SESSION_STORAGE_PREFIX}${endpoint}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { values?: unknown; result?: unknown };
+    if (typeof parsed.values !== "object" || parsed.values === null) return null;
+    const savedValues = parsed.values as Record<string, unknown>;
+    const values: Record<string, string> = {};
+    for (const field of fields) {
+      const value = savedValues[field.name];
+      if (typeof value === "string" || typeof value === "number") values[field.name] = String(value).slice(0, MAX_PARAM_LENGTH);
+    }
+    if (Object.keys(values).length !== fields.length) return null;
+    const candidate = parsed.result as Partial<CalculatorResponse> | undefined;
+    if (
+      !candidate ||
+      typeof candidate !== "object" ||
+      typeof candidate.result !== "object" ||
+      candidate.result === null ||
+      typeof candidate.summary !== "string" ||
+      !Array.isArray(candidate.insights)
+    ) {
+      return null;
+    }
+    return { values, result: candidate as CalculatorResponse };
+  } catch {
+    return null;
+  }
+}
 
 const PRIMARY_METRICS = [
   "monthly_emi",
@@ -358,13 +415,16 @@ export default function CalculatorUI({
   fields,
   primaryMetric,
 }: CalculatorUIProps) {
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      fields
-        .filter((field) => field.defaultValue !== undefined)
-        .map((field) => [field.name, String(field.defaultValue)])
-    )
+  const defaultValues = useMemo(
+    () =>
+      Object.fromEntries(
+        fields
+          .filter((field) => field.defaultValue !== undefined)
+          .map((field) => [field.name, String(field.defaultValue)])
+      ),
+    [fields]
   );
+  const [values, setValues] = useState<Record<string, string>>(defaultValues);
   const [result, setResult] = useState<CalculatorResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -372,50 +432,119 @@ export default function CalculatorUI({
   const [assistantLoading, setAssistantLoading] = useState(false);
   const { currency, locale } = useCurrency();
   const { consumeAIQuery } = useUsage();
+  const requestSequence = useRef(0);
+  const lastCalculatedPayload = useRef("");
+  const initialized = useRef(false);
 
-  const payload = useMemo(() => {
-    const converted: Record<string, number | string> = {};
-    for (const [key, value] of Object.entries(values)) {
-      if (value.trim() === "") continue;
-      const numeric = Number(value);
-      converted[key] = Number.isFinite(numeric) ? numeric : value;
-    }
-    return converted;
-  }, [values]);
+  const payload = useMemo(() => toPayload(values), [values]);
+  const shareUrl = useMemo(() => buildUrlWithValues(fields, values), [fields, values]);
+
+  const runCalculation = useCallback(
+    async (
+      inputValues: Record<string, string>,
+      options: { notify: boolean; track: boolean; save: boolean }
+    ) => {
+      const requestPayload = toPayload(inputValues);
+      lastCalculatedPayload.current = JSON.stringify(requestPayload);
+      const sequence = ++requestSequence.current;
+      setLoading(true);
+      setError("");
+      if (options.notify) setAssistant(null);
+
+      try {
+        const data = await postCalculator(endpoint, requestPayload);
+        if (sequence !== requestSequence.current) return;
+        setResult(data);
+        if (options.track) {
+          trackEvent("calculator_used", {
+            calculator_type: title,
+            currency,
+          });
+        }
+        try {
+          window.sessionStorage.setItem(
+            `${SESSION_STORAGE_PREFIX}${endpoint}`,
+            JSON.stringify({ values: inputValues, result: data })
+          );
+        } catch {
+          // Session persistence is best-effort.
+        }
+        const nextUrl = buildUrlWithValues(fields, inputValues);
+        if (nextUrl) window.history.replaceState(window.history.state, "", nextUrl);
+
+        if (options.save && auth?.currentUser) {
+          try {
+            const token = await auth.currentUser.getIdToken();
+            await saveCalculation(token, {
+              calculator_type: title,
+              input_data: requestPayload,
+              output_data: data.result,
+            });
+            if (options.notify) toast.success("Calculation complete and saved to your dashboard history.");
+          } catch {
+            if (options.notify) toast.success("Calculation complete.");
+          }
+        } else if (options.notify) {
+          toast.success("Calculation complete.");
+        }
+      } catch (err) {
+        if (sequence !== requestSequence.current) return;
+        const message = err instanceof Error ? err.message : "Unable to calculate";
+        setError(message);
+        if (options.notify) toast.error(message);
+      } finally {
+        if (sequence === requestSequence.current) setLoading(false);
+      }
+    },
+    [currency, endpoint, fields, title]
+  );
+
+  useEffect(() => {
+    if (initialized.current) return;
+    const timer = window.setTimeout(() => {
+      if (initialized.current) return;
+      initialized.current = true;
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl: Record<string, string> = {};
+      for (const field of fields) {
+        const value = params.get(field.name);
+        if (value !== null && value.length <= MAX_PARAM_LENGTH) fromUrl[field.name] = value;
+      }
+
+      if (Object.keys(fromUrl).length > 0) {
+        const merged = { ...defaultValues, ...fromUrl };
+        setValues(merged);
+        const complete = fields.every((field) => (merged[field.name] ?? "").trim() !== "");
+        if (complete) {
+          void runCalculation(merged, { notify: false, track: false, save: false });
+        }
+        return;
+      }
+
+      const saved = readSavedCalculation(endpoint, fields);
+      if (saved) {
+        lastCalculatedPayload.current = JSON.stringify(toPayload(saved.values));
+        setValues(saved.values);
+        setResult(saved.result);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [defaultValues, endpoint, fields, runCalculation]);
+
+  useEffect(() => {
+    if (!result || loading) return;
+    if (!fields.every((field) => (values[field.name] ?? "").trim() !== "")) return;
+    const payloadKey = JSON.stringify(payload);
+    if (payloadKey === lastCalculatedPayload.current) return;
+    const timer = window.setTimeout(() => {
+      void runCalculation(values, { notify: false, track: false, save: false });
+    }, LIVE_UPDATE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [fields, loading, payload, result, runCalculation, values]);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    setLoading(true);
-    setError("");
-    setResult(null);
-    setAssistant(null);
-
-    try {
-      const data = await postCalculator(endpoint, payload);
-      setResult(data);
-      trackEvent("calculator_used", {
-        calculator_type: title,
-        currency,
-      });
-
-      if (auth?.currentUser) {
-        const token = await auth.currentUser.getIdToken();
-        await saveCalculation(token, {
-          calculator_type: title,
-          input_data: payload,
-          output_data: data.result,
-        });
-        toast.success("Calculation complete and saved to your dashboard history.");
-      } else {
-        toast.success("Calculation complete.");
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Unable to calculate";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
+    await runCalculation(values, { notify: true, track: true, save: true });
   };
 
   const onAskAssistant = async () => {
@@ -554,7 +683,8 @@ export default function CalculatorUI({
                 {loading ? "Calculating…" : "Calculate"}
               </button>
               <p className="text-xs leading-relaxed text-content-muted">
-                Your inputs stay in this session. Sign in to keep a history in the dashboard.
+                Your inputs stay in this session. Results refresh live as you adjust them, and the link updates so you
+                can share or bookmark the exact scenario.
               </p>
             </form>
           </div>
@@ -602,8 +732,10 @@ export default function CalculatorUI({
           {result ? (
             <div className="animate-rise space-y-8">
               <div>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="eyebrow">Primary result</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <p className="eyebrow">{loading ? "Refreshing result" : "Primary result"}</p>
+                  </div>
                   <ExportPDFButton
                     title={title}
                     inputs={payload as Record<string, unknown>}
@@ -657,7 +789,7 @@ export default function CalculatorUI({
               ) : null}
 
               <div className="border-t border-line pt-5">
-                <ShareResult title={`${title} Result`} summary={result.summary} />
+                <ShareResult title={`${title} Result`} summary={result.summary} url={shareUrl} />
               </div>
 
               {hasCharts ? (
