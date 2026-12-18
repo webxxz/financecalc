@@ -4,7 +4,9 @@
     "currency": "Moneda",
     "displayCurrency": "Moneda de visualización",
     "language": "Idioma",
-    "switchLanguage": "Cambiar idioma"
+    "switchLanguage": "Cambiar idioma",
+    "popularCountries": "Países populares",
+    "allCurrencies": "Todas las monedas"
   },
   "Nav": {
     "home": "Inicio de FinanceCalc",

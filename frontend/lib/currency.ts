@@ -170,6 +170,47 @@ export const CURRENCY_CODES: CurrencyCode[] = CURRENCIES.map((currency) => curre
 
 const CURRENCY_CODE_SET = new Set(CURRENCY_CODES);
 
+export type MajorCountry = {
+  code: string;
+  name: string;
+  currency: CurrencyCode;
+  locale: string;
+};
+
+// Top markets by population plus key English-speaking/high-traffic regions.
+// Used to surface the most relevant countries at the top of the currency picker.
+export const MAJOR_COUNTRIES: MajorCountry[] = [
+  { code: "IN", name: "India", currency: "INR", locale: "en-IN" },
+  { code: "CN", name: "China", currency: "CNY", locale: "zh-CN" },
+  { code: "US", name: "United States", currency: "USD", locale: "en-US" },
+  { code: "ID", name: "Indonesia", currency: "IDR", locale: "id-ID" },
+  { code: "PK", name: "Pakistan", currency: "PKR", locale: "en-PK" },
+  { code: "NG", name: "Nigeria", currency: "NGN", locale: "en-NG" },
+  { code: "BR", name: "Brazil", currency: "BRL", locale: "pt-BR" },
+  { code: "BD", name: "Bangladesh", currency: "BDT", locale: "bn-BD" },
+  { code: "RU", name: "Russia", currency: "RUB", locale: "ru-RU" },
+  { code: "MX", name: "Mexico", currency: "MXN", locale: "es-MX" },
+  { code: "JP", name: "Japan", currency: "JPY", locale: "ja-JP" },
+  { code: "PH", name: "Philippines", currency: "PHP", locale: "en-PH" },
+  { code: "EG", name: "Egypt", currency: "EGP", locale: "ar-EG" },
+  { code: "VN", name: "Vietnam", currency: "VND", locale: "vi-VN" },
+  { code: "IR", name: "Iran", currency: "IRR", locale: "en-US" },
+  { code: "TR", name: "Turkey", currency: "TRY", locale: "tr-TR" },
+  { code: "DE", name: "Germany", currency: "EUR", locale: "de-DE" },
+  { code: "GB", name: "United Kingdom", currency: "GBP", locale: "en-GB" },
+  { code: "CA", name: "Canada", currency: "CAD", locale: "en-CA" },
+];
+
+const MAJOR_CURRENCY_SET = new Set(MAJOR_COUNTRIES.map((country) => country.currency));
+
+/** Major countries de-duplicated by currency (first country wins). */
+export const MAJOR_COUNTRY_CURRENCIES: MajorCountry[] = MAJOR_COUNTRIES.filter(
+  (country, index, list) => list.findIndex((item) => item.currency === country.currency) === index,
+);
+
+/** Remaining currencies not represented by a major country. */
+export const OTHER_CURRENCIES: Currency[] = CURRENCIES.filter((item) => !MAJOR_CURRENCY_SET.has(item.code));
+
 export function isCurrencyCode(value: unknown): value is CurrencyCode {
   return typeof value === "string" && CURRENCY_CODE_SET.has(value.toUpperCase());
 }

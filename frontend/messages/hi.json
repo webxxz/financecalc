@@ -4,7 +4,9 @@
     "currency": "मुद्रा",
     "displayCurrency": "प्रदर्शित मुद्रा",
     "language": "भाषा",
-    "switchLanguage": "भाषा बदलें"
+    "switchLanguage": "भाषा बदलें",
+    "popularCountries": "लोकप्रिय देश",
+    "allCurrencies": "सभी मुद्राएँ"
   },
   "Nav": {
     "home": "FinanceCalc होम",

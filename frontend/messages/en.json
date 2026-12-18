@@ -4,7 +4,9 @@
     "currency": "Currency",
     "displayCurrency": "Display currency",
     "language": "Language",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "popularCountries": "Popular countries",
+    "allCurrencies": "All currencies"
   },
   "Nav": {
     "home": "FinanceCalc home",
